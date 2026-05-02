@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>نظام مؤشرات رضا المرضى — مستشفى الباطنة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0D1B2A;--sur:#112236;--card:#172B40;--brd:#1E3A52;--txt:#E8F4FD;--mut:#6B92AA;--grn:#10B981;--red:#EF4444;--amb:#F59E0B;--blu:#0EA5E9;--pur:#A78BFA;--teal:#14B8A6;--rose:#F43F5E}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--txt);direction:rtl;min-height:100vh}
+/* HEADER */
+.hdr{background:var(--sur);border-bottom:1px solid var(--brd);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hdr-logo{display:flex;align-items:center;gap:10px}
+.hdr-icon{width:38px;height:38px;background:rgba(14,165,233,.15);border:1px solid rgba(14,165,233,.3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.hdr-t{font-size:15px;font-weight:700}
+.hdr-s{font-size:10px;color:var(--mut);margin-top:1px}
+.live{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mut);background:rgba(16,185,129,.08);padding:5px 12px;border-radius:20px;border:1px solid rgba(16,185,129,.2)}
+.pulse{width:7px;height:7px;background:var(--grn);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+/* TABS */
+.tab-bar{display:flex;background:var(--sur);border-bottom:1px solid var(--brd);padding:0 20px;overflow-x:auto;gap:0}
+.tb{padding:11px 15px;font-size:12px;font-weight:600;font-family:'Cairo',sans-serif;border:none;background:transparent;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.tb:hover{color:var(--txt)}
+.tb.on{color:var(--blu);border-bottom-color:var(--blu)}
+/* SHARED */
+.pad{padding:16px 20px}
+.sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sec::after{content:'';flex:1;height:1px;background:var(--brd)}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:14px}
+.badge{font-size:9px;padding:2px 7px;border-radius:4px;font-weight:700}
+.bg{background:rgba(16,185,129,.15);color:#34D399}
+.bb{background:rgba(245,158,11,.15);color:#FCD34D}
+.br{background:rgba(239,68,68,.15);color:#FCA5A5}
+.bx{background:rgba(107,146,170,.1);color:#6B92AA}
+.btn-p{padding:9px 20px;background:var(--blu);color:#fff;border:none;border-radius:6px;font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn-p:hover{opacity:.9}
+.btn-s{padding:8px 16px;background:var(--card);color:var(--txt);border:1px solid var(--brd);border-radius:6px;font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-s:hover{border-color:var(--blu);color:var(--blu)}
+.btn-d{padding:5px 12px;background:rgba(239,68,68,.15);color:#FCA5A5;border:1px solid rgba(239,68,68,.3);border-radius:5px;font-family:'Cairo',sans-serif;font-size:11px;cursor:pointer}
+.inp{background:var(--bg);border:1px solid var(--brd);border-radius:6px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:13px;padding:8px 12px;outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--blu)}
+.inpm{width:100%;background:var(--bg);border:1px solid var(--brd);border-radius:4px;color:var(--txt);font-family:'DM Mono',monospace;font-size:12px;padding:5px 8px;outline:none;text-align:center}
+.inpm:focus{border-color:var(--blu)}
+.inpm[readonly]{opacity:.6;cursor:not-allowed}
+/* DEPT COLOR VARS */
+.dept-kabd {--dc:#0EA5E9;--dcl:rgba(14,165,233,.15)}
+.dept-asab {--dc:#10B981;--dcl:rgba(16,185,129,.15)}
+.dept-bata {--dc:#A78BFA;--dcl:rgba(167,139,250,.15)}
+.dept-jeld {--dc:#F59E0B;--dcl:rgba(245,158,11,.15)}
+/* ENTRY */
+.mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;margin-bottom:16px}
+.mc{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .2s}
+.mc:hover{border-color:var(--blu)}
+.mc.on{border-color:var(--blu);background:rgba(14,165,233,.1)}
+.mc-n{font-size:12px;font-weight:600}
+.mc-s{font-size:9px;padding:2px 6px;border-radius:4px}
+.s-ok{background:rgba(16,185,129,.15);color:#34D399}
+.s-half{background:rgba(245,158,11,.15);color:#FCD34D}
+.s-no{background:rgba(107,146,170,.1);color:#6B92AA}
+.kform{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:18px;display:none}
+.kform.on{display:block}
+.kfhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--brd)}
+.kft{font-size:14px;font-weight:700;color:var(--blu)}
+.fsec{margin-bottom:14px}
+.fstitle{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:7px 10px;border-radius:5px;margin-bottom:10px}
+.fs-g{background:rgba(16,185,129,.1);color:#34D399}
+.fs-b{background:rgba(14,165,233,.1);color:#38BDF8}
+.fs-p{background:rgba(167,139,250,.1);color:#C4B5FD}
+/* 4-col grid for 4 departments */
+.ig4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ig2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.icard{background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.05);border-radius:8px;padding:12px}
+.ict{font-size:11px;font-weight:600;margin-bottom:8px;line-height:1.4;display:flex;align-items:center;gap:5px}
+.tag-r{font-size:8px;padding:1px 5px;border-radius:3px;background:rgba(16,185,129,.15);color:#6EE7B7}
+.tag-i{font-size:8px;padding:1px 5px;border-radius:3px;background:rgba(147,197,253,.12);color:#93C5FD}
+.ir{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.il{font-size:8px;color:var(--mut);margin-bottom:2px}
+.ires{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.05)}
+.iv{font-size:18px;font-weight:700;font-family:'DM Mono',monospace}
+.it{font-size:9px;color:var(--mut)}
+.ib{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700}
+.savebar{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;padding-top:14px;border-top:1px solid var(--brd)}
+.saved-msg{font-size:11px;color:#34D399;align-self:center;display:none}
+/* MONTHLY DASH */
+.mnav{background:var(--sur);border-bottom:1px solid var(--brd);padding:9px 20px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mnav-l{font-size:10px;color:var(--mut)}
+.mbtn{padding:5px 13px;font-size:11px;font-family:'Cairo',sans-serif;border:1px solid var(--brd);border-radius:20px;background:transparent;color:var(--mut);cursor:pointer;transition:all .2s}
+.mbtn.on{background:var(--blu);border-color:var(--blu);color:#fff;font-weight:700}
+.alert-b{padding:9px 20px;font-size:12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid transparent}
+.alert-b.g{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.2);color:#6EE7B7}
+.alert-b.a{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.2);color:#FDE68A}
+.alert-b.r{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.25);color:#FCA5A5}
+/* 4 KPI CARDS */
+.kgrid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 20px 0}
+.kgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 20px 0}
+.kc{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden;transition:all .2s}
+.kc:hover{border-color:var(--blu);transform:translateY(-1px)}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kc.g::before{background:var(--grn)}
+.kc.a::before{background:var(--amb)}
+.kc.r::before{background:var(--red)}
+.kc.x::before{background:var(--mut)}
+.kc-l{font-size:10px;color:var(--mut);margin-bottom:4px;line-height:1.4}
+.kc-v{font-size:24px;font-weight:700;line-height:1;font-family:'DM Mono',monospace}
+.kc-m{display:flex;align-items:center;justify-content:space-between;margin-top:5px}
+.kc-tgt{font-size:9px;color:var(--mut)}
+.kc-tr{font-size:9px;margin-top:3px}
+/* DEPT DETAIL PANEL */
+.dept-panel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 20px 0}
+.dept-panel{background:var(--card);border:1px solid var(--brd);border-radius:10px;overflow:hidden}
+.dp-hdr{padding:10px 14px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+.dp-name{font-size:12px;font-weight:700}
+.dp-pct{font-size:22px;font-weight:700;font-family:'DM Mono',monospace}
+.dp-dims{padding:10px 14px}
+.dim-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.dim-label{font-size:9px;color:var(--mut);flex:1;line-height:1.3}
+.dim-bar-wrap{width:80px;background:rgba(255,255,255,.06);border-radius:3px;height:5px;overflow:hidden;flex-shrink:0}
+.dim-bar{height:100%;border-radius:3px;transition:width .5s}
+.dim-val{font-size:10px;font-family:'DM Mono',monospace;min-width:38px;text-align:left}
+/* CHARTS */
+.chart-row{display:grid;grid-template-columns:1.8fr 1fr;gap:8px;padding:10px 20px 0}
+.ct{font-size:13px;font-weight:600;margin-bottom:2px}
+.cs{font-size:10px;color:var(--mut);margin-bottom:10px}
+.leg{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.li{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--mut)}
+.ld{width:9px;height:9px;border-radius:2px}
+/* AGG */
+.pbrow-wrap{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:12px;margin-bottom:10px}
+.pb{padding:6px 14px;font-size:11px;font-family:'Cairo',sans-serif;border:1px solid var(--brd);border-radius:20px;background:transparent;color:var(--mut);cursor:pointer;transition:all .2s}
+.pb.on{background:var(--blu);border-color:var(--blu);color:#fff;font-weight:700}
+.pinfo{font-size:11px;color:var(--mut);margin-bottom:12px;padding:8px 12px;background:rgba(14,165,233,.06);border-radius:6px;border-right:2px solid var(--blu)}
+.ag4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.agc{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:13px 15px;position:relative;overflow:hidden}
+.agc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.agc.g::before{background:var(--grn)}
+.agc.a::before{background:var(--amb)}
+.agc.r::before{background:var(--red)}
+.ag-l{font-size:10px;color:var(--mut);margin-bottom:4px}
+.ag-v{font-size:26px;font-weight:700;font-family:'DM Mono',monospace;line-height:1}
+.ag-m{display:flex;align-items:center;justify-content:space-between;margin-top:5px}
+.agcr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ac{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:13px}
+.ktbl{width:100%;border-collapse:collapse;font-size:11px}
+.ktbl th{background:rgba(0,0,0,.3);padding:8px 12px;text-align:right;font-size:10px;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--brd)}
+.ktbl td{padding:8px 12px;border-bottom:1px solid rgba(30,58,82,.4)}
+.ktbl tr:last-child td{border-bottom:none}
+.ktbl tr:hover td{background:rgba(14,165,233,.04)}
+.tv{font-family:'DM Mono',monospace;font-weight:600;text-align:center}
+/* COMPARE */
+.cmp-sel-row{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.cmp-cards4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+/* RESULTS */
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.sc{background:var(--card);border:1px solid var(--brd);border-radius:9px;padding:11px 13px;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc.g::before{background:var(--grn)}
+.sc.a::before{background:var(--amb)}
+.sc.r::before{background:var(--red)}
+.sl{font-size:10px;color:var(--mut);margin-bottom:3px}
+.sv{font-size:20px;font-weight:700;font-family:'DM Mono',monospace}
+/* EXPORT */
+.ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:750px}
+/* TOAST */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#172B40;border:1px solid var(--grn);color:#34D399;padding:9px 20px;border-radius:8px;font-size:12px;font-weight:600;display:none;z-index:999;animation:fu .3s ease}
+@keyframes fu{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+/* DEPT COMPARISON */
+.dc-kpi{background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:11px 13px;position:relative;overflow:hidden}
+.dc-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.dc-kpi.g::before{background:var(--grn)}
+.dc-kpi.a::before{background:var(--amb)}
+.dc-kpi.r::before{background:var(--red)}
+.dc-kpi-l{font-size:9px;color:var(--mut);margin-bottom:3px;line-height:1.4}
+.dc-kpi-v{font-size:20px;font-weight:700;font-family:'DM Mono',monospace;line-height:1}
+.dc-kpi-m{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.sug-card{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:14px;border-right:3px solid var(--brd)}
+.sug-card.urgent{border-right-color:var(--red)}
+.sug-card.warn{border-right-color:var(--amb)}
+.sug-card.ok{border-right-color:var(--grn)}
+.sug-title{font-size:12px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.sug-body{font-size:11px;color:var(--mut);line-height:1.7}
+.sug-body strong{color:var(--txt)}
+.sug-tag{font-size:9px;padding:2px 7px;border-radius:4px;margin-right:5px;font-weight:600}
+.tag-urgent{background:rgba(239,68,68,.15);color:#FCA5A5}
+.tag-warn{background:rgba(245,158,11,.15);color:#FCD34D}
+.tag-ok{background:rgba(16,185,129,.15);color:#34D399}
+
+/* KPI CARDS TAB */
+.kc-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.kc-fb{padding:5px 14px;font-size:11px;font-family:'Cairo',sans-serif;border:1px solid var(--brd);border-radius:20px;background:transparent;color:var(--mut);cursor:pointer;transition:all .2s}
+.kc-fb.on{background:var(--blu);border-color:var(--blu);color:#fff}
+.kc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kcard{background:var(--card);border:1px solid var(--brd);border-radius:12px;overflow:hidden;transition:border-color .2s}
+.kcard:hover{border-color:rgba(14,165,233,.4)}
+.kcard-hdr{padding:13px 16px;border-bottom:1px solid var(--brd);display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.kcard-title{font-size:13px;font-weight:700;line-height:1.4}
+.kcard-en{font-size:9px;color:var(--mut);direction:ltr;text-align:right;margin-top:2px}
+.kcard-badges{display:flex;flex-direction:column;gap:4px;flex-shrink:0;align-items:flex-end}
+.ktype{font-size:8px;padding:3px 8px;border-radius:4px;font-weight:700;white-space:nowrap}
+.ktype-p{background:rgba(14,165,233,.15);color:#38BDF8}
+.ktype-o{background:rgba(167,139,250,.15);color:#C4B5FD}
+.ktype-s{background:rgba(16,185,129,.15);color:#34D399}
+.kcard-body{padding:13px 16px;display:flex;flex-direction:column;gap:9px}
+.kcard-def{font-size:10px;color:var(--mut);line-height:1.7;background:rgba(0,0,0,.15);padding:9px 11px;border-radius:6px;border-right:2px solid var(--brd)}
+.kcard-formula{background:rgba(14,165,233,.07);border:1px solid rgba(14,165,233,.2);border-radius:7px;padding:10px 12px}
+.kcard-formula-lbl{font-size:9px;color:#38BDF8;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.kcard-frow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.kcard-fbox{background:rgba(0,0,0,.15);border-radius:5px;padding:8px 10px;border:1px solid rgba(255,255,255,.04)}
+.kcard-flbl{font-size:8px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin-bottom:3px}
+.kcard-fval{font-size:9px;color:#38BDF8;line-height:1.5;direction:ltr}
+.kcard-fval-ar{font-size:9px;color:var(--txt);line-height:1.5}
+.kcard-meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kcard-meta-item{background:rgba(0,0,0,.15);border-radius:6px;padding:8px 10px;border:1px solid rgba(255,255,255,.04)}
+.kcard-meta-lbl{font-size:8px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin-bottom:4px}
+.kcard-meta-val{font-size:10px;font-weight:600;line-height:1.4}
+.kcard-monthly{overflow-x:auto;padding-bottom:3px}
+.kcard-monthly-row{display:flex;gap:4px;min-width:max-content}
+.kcard-mo{background:rgba(0,0,0,.2);border-radius:4px;padding:5px 7px;text-align:center;min-width:62px}
+.kcard-mo-lbl{font-size:7px;color:var(--mut);margin-bottom:2px}
+.kcard-mo-val{font-size:11px;font-weight:700;font-family:'DM Mono',monospace}
+.kcard-calc{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);border-radius:7px;padding:10px 12px}
+.kcard-calc-lbl{font-size:9px;color:#34D399;font-weight:700;margin-bottom:7px}
+.kcard-calc-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kcard-cinp-wrap{display:flex;flex-direction:column;gap:3px}
+.kcard-cinp-lbl{font-size:9px;color:var(--mut)}
+.kcard-cinp{background:var(--card);border:1px solid var(--brd);border-radius:4px;color:var(--txt);font-family:'DM Mono',monospace;font-size:13px;padding:5px 8px;width:100%;outline:none;text-align:center}
+.kcard-cinp:focus{border-color:var(--blu)}
+.kcard-calc-result{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}
+.kcard-cres{font-size:22px;font-weight:700;font-family:'DM Mono',monospace}
+.kcard-ctgt{font-size:9px;color:var(--mut)}
+.kcard-footer{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--brd)}
+.kcard-fi{padding:9px 12px;text-align:center;border-left:1px solid var(--brd)}
+.kcard-fi:last-child{border-left:none}
+.kcard-fi-lbl{font-size:8px;color:var(--mut);margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
+.kcard-fi-val{font-size:10px;font-weight:600}
+/* Editable target */
+.kcard-target-edit{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.2);border-radius:5px;padding:4px 8px;border:1px solid rgba(255,255,255,.06);cursor:text}
+.kcard-target-edit input{background:transparent;border:none;color:var(--txt);font-family:'DM Mono',monospace;font-size:11px;width:60px;outline:none;text-align:center}
+.kcard-target-edit span{font-size:9px;color:var(--mut)}
+.edit-saved{font-size:9px;color:#34D399;display:none}
+
+/* GUIDANCE NOTES */
+.guide-note{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.3);border-radius:7px;font-size:11px;color:#FDE68A;line-height:1.6;margin-bottom:10px}
+.guide-note .icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.has-tooltip{position:relative;cursor:help}
+.has-tooltip .tip{display:none;position:absolute;bottom:110%;right:50%;transform:translateX(50%);background:#172B40;border:1px solid var(--brd);padding:8px 12px;border-radius:7px;font-size:10px;color:var(--txt);white-space:nowrap;z-index:100;min-width:220px;line-height:1.6;text-align:right}
+.has-tooltip:hover .tip{display:block}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-icon">🏥</div>
+    <div>
+      <div class="hdr-t">مستشفى الباطنة — نظام مؤشرات رضا المرضى</div>
+      <div class="hdr-s">وزارة الدفاع | إدارة الخدمات الطبية | المجمع الطبي | قسم العلاقات العامة</div>
+    </div>
+  </div>
+  <div class="live"><span class="pulse"></span>يحفظ تلقائياً</div>
+</div>
+
+<div class="tab-bar">
+  <button class="tb" onclick="goTab('entry',this)">📥 إدخال البيانات</button>
+  <button class="tb on" onclick="goTab('monthly',this)">📊 الداشبورد الشهري</button>
+  <button class="tb" onclick="goTab('aggregated',this)">📈 الفترات المجمّعة</button>
+  <button class="tb" onclick="goTab('results',this)">🔢 النتائج والمقارنة</button>
+  <button class="tb" onclick="goTab('compare',this)">📐 التحليل المقارن</button>
+  <button class="tb" onclick="goTab('kpicards',this)">📋 كروت المؤشرات</button>
+  <button class="tb" onclick="goTab('calccheck',this)">🧮 الحساب والتحقق</button>
+  <button class="tb" onclick="goTab('deptcmp',this)">🔬 مقارنة الأقسام</button>
+  <button class="tb" onclick="goTab('export',this)">📤 تصدير</button>
+</div>
+
+<!-- ═══════ TAB: ENTRY ═══════ -->
+<div id="tab-entry" style="display:none">
+<div class="pad">
+  <div class="sec">إدارة الأشهر</div>
+  <div class="card" style="margin-bottom:14px">
+    <div style="font-size:12px;font-weight:600;margin-bottom:10px;color:var(--blu)">➕ إضافة شهر جديد</div>
+    <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:11px;color:var(--mut)">الشهر</span>
+        <select class="inp" id="nm" style="width:145px">
+          <option value="1">يناير</option><option value="2">فبراير</option><option value="3">مارس</option>
+          <option value="4">أبريل</option><option value="5">مايو</option><option value="6">يونيو</option>
+          <option value="7">يوليو</option><option value="8">أغسطس</option><option value="9">سبتمبر</option>
+          <option value="10">أكتوبر</option><option value="11">نوفمبر</option><option value="12">ديسمبر</option>
+        </select>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:11px;color:var(--mut)">السنة</span>
+        <input class="inp" type="number" id="ny" value="2026" min="2020" max="2035" style="width:90px">
+      </div>
+      <button class="btn-p" onclick="addMonth()">إضافة الشهر</button>
+      <div style="font-size:10px;color:var(--mut);align-self:center">⚡ مارس 2026 محمّل من المستند الرسمي (44 استبيان)</div>
+    </div>
+  </div>
+  <div class="sec">الأشهر المتاحة</div>
+  <div style="font-size:10px;color:var(--mut);margin-bottom:10px;padding:8px 12px;background:rgba(14,165,233,.06);border-radius:6px;border-right:2px solid var(--blu)">
+    📌 <strong style="color:var(--txt)">كيف تعدّل على شهر موجود؟</strong> اضغط على الشهر من القائمة أدناه ← ستفتح بياناته ← عدّل ما تريد ← اضغط "حفظ". 
+    لو الشهر مقفول 🔒 اضغط أيقونة القفل لفكّه أولاً.
+  </div>
+  <div class="mc-grid" id="mc-grid"></div>
+  <div class="kform" id="kform">
+    <div class="kfhdr">
+      <div class="kft" id="kform-title">—</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="lock-btn" class="btn-s" style="font-size:12px" onclick="toggleLock(curKey)">🔒 قفل</button>
+        <button class="btn-s" onclick="clearMo()">مسح الكل</button>
+        <button class="btn-d" onclick="deleteMo()">حذف</button>
+      </div>
+    </div>
+    <!-- 4 dept satisfaction -->
+    <div class="fsec">
+      <div class="fstitle fs-g">القسم الأول: رضا المرضى — إدخال بسط ومقام لكل قسم</div>
+      <div style="font-size:10px;color:var(--mut);margin-bottom:8px">البسط = مجموع الدرجات المرجّحة (ممتاز×5 + جيدجداً×4 + جيد×3) | المقام = عدد المستجيبين × 8 معايير × 5</div>
+      <div class="ig4">
+        <div class="icard">
+          <div class="ict" style="color:#0EA5E9"><span style="width:8px;height:8px;border-radius:50%;background:#0EA5E9;display:inline-block"></span>قسم الكبد</div>
+          <div class="ir">
+            <div><div class="il">عدد المستجيبين (المقام ÷40)</div><input class="inpm" type="number" id="k_dd" placeholder="مثال: 10" oninput="liveCalc()"></div>
+            <div><div class="il">مجموع الدرجات المرجّحة</div><input class="inpm" type="number" id="k_dn" placeholder="مثال: 48" step="0.1" oninput="liveCalc()"></div>
+          </div>
+          <div class="ires"><div><div class="iv" id="r_kabd" style="color:#6B92AA">—</div><div class="it">الهدف ≥85%</div></div><span class="ib" id="s_kabd">—</span></div>
+        </div>
+        <div class="icard">
+          <div class="ict" style="color:#10B981"><span style="width:8px;height:8px;border-radius:50%;background:#10B981;display:inline-block"></span>قسم الأعصاب</div>
+          <div class="ir">
+            <div><div class="il">عدد المستجيبين</div><input class="inpm" type="number" id="n_dd" placeholder="مثال: 10" oninput="liveCalc()"></div>
+            <div><div class="il">مجموع الدرجات المرجّحة</div><input class="inpm" type="number" id="n_dn" placeholder="مثال: 48" step="0.1" oninput="liveCalc()"></div>
+          </div>
+          <div class="ires"><div><div class="iv" id="r_asab" style="color:#6B92AA">—</div><div class="it">الهدف ≥85%</div></div><span class="ib" id="s_asab">—</span></div>
+        </div>
+        <div class="icard">
+          <div class="ict" style="color:#A78BFA"><span style="width:8px;height:8px;border-radius:50%;background:#A78BFA;display:inline-block"></span>قسم الباطنة</div>
+          <div class="ir">
+            <div><div class="il">عدد المستجيبين</div><input class="inpm" type="number" id="b_dd" placeholder="مثال: 16" oninput="liveCalc()"></div>
+            <div><div class="il">مجموع الدرجات المرجّحة</div><input class="inpm" type="number" id="b_dn" placeholder="مثال: 78" step="0.1" oninput="liveCalc()"></div>
+          </div>
+          <div class="ires"><div><div class="iv" id="r_bata" style="color:#6B92AA">—</div><div class="it">الهدف ≥85%</div></div><span class="ib" id="s_bata">—</span></div>
+        </div>
+        <div class="icard">
+          <div class="ict" style="color:#F59E0B"><span style="width:8px;height:8px;border-radius:50%;background:#F59E0B;display:inline-block"></span>قسم الجلدية</div>
+          <div class="ir">
+            <div><div class="il">عدد المستجيبين</div><input class="inpm" type="number" id="j_dd" placeholder="مثال: 8" oninput="liveCalc()"></div>
+            <div><div class="il">مجموع الدرجات المرجّحة</div><input class="inpm" type="number" id="j_dn" placeholder="مثال: 40" step="0.1" oninput="liveCalc()"></div>
+          </div>
+          <div class="ires"><div><div class="iv" id="r_jeld" style="color:#6B92AA">—</div><div class="it">الهدف ≥85%</div></div><span class="ib" id="s_jeld">—</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- 8 dimensions per dept -->
+    <div class="fsec">
+      <div class="fstitle fs-g" style="display:flex;align-items:center;justify-content:space-between">
+        <span>القسم الثاني: الأبعاد الثمانية لكل قسم</span>
+        <span style="font-size:9px;font-weight:400;color:var(--mut)">ممتاز=5 | جيد جداً=4 | جيد=3</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:7px 10px;background:rgba(0,0,0,.15);border-radius:6px">
+        <span style="font-size:10px;color:var(--mut)">مقياس التقييم:</span>
+        <span style="font-size:10px;color:#14B8A6">🔵 ممتاز (5)</span>
+        <span style="font-size:10px;color:#22C55E">🟢 جيد جداً (4)</span>
+        <span style="font-size:10px;color:#EAB308">🟡 جيد (3)</span>
+        <span style="font-size:10px;color:#F97316">🟠 مقبول (2)</span>
+        <span style="font-size:10px;color:#EF4444">🔴 سيء (1)</span>
+      </div>
+      <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:11px;min-width:700px">
+        <thead>
+          <tr>
+            <th style="text-align:right;padding:8px 10px;background:rgba(0,0,0,.3);border-bottom:1px solid var(--brd);color:var(--mut);font-size:10px">المعيار</th>
+            <th style="text-align:center;padding:8px 10px;background:rgba(0,0,0,.3);border-bottom:1px solid var(--brd);color:#0EA5E9;font-size:10px">الكبد<br><span style="font-size:8px;color:var(--mut)">م / جج / ج / مق / س</span></th>
+            <th style="text-align:center;padding:8px 10px;background:rgba(0,0,0,.3);border-bottom:1px solid var(--brd);color:#10B981;font-size:10px">الأعصاب</th>
+            <th style="text-align:center;padding:8px 10px;background:rgba(0,0,0,.3);border-bottom:1px solid var(--brd);color:#A78BFA;font-size:10px">الباطنة</th>
+            <th style="text-align:center;padding:8px 10px;background:rgba(0,0,0,.3);border-bottom:1px solid var(--brd);color:#F59E0B;font-size:10px">الجلدية</th>
+          </tr>
+        </thead>
+        <tbody id="dims-tbody"></tbody>
+      </table>
+      </div>
+      <div style="font-size:10px;color:var(--amb);margin-top:8px;padding:7px 10px;background:rgba(245,158,11,.08);border-radius:5px">
+        ⚡ البسط يُحسب تلقائياً من الأبعاد لو ملّأتها — أو اكتبيه مباشرة في الخانات فوق
+      </div>
+    </div>
+    <!-- شكاوى -->
+    <div class="fsec">
+      <div class="fstitle fs-b">القسم الثالث: الشكاوى والاستجابة</div>
+      <div class="ig2">
+        <div class="icard">
+          <div class="ict"><span class="tag-r">فعلي</span>الشكاوى الشهرية</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+            <div><div class="il">تغذية/طعام</div><input class="inpm" type="number" id="cf" value="0" min="0" oninput="liveCalc()"></div>
+            <div><div class="il">إدارية/تسجيل</div><input class="inpm" type="number" id="ca" value="0" min="0" oninput="liveCalc()"></div>
+            <div><div class="il">أطباء</div><input class="inpm" type="number" id="cd" value="0" min="0" oninput="liveCalc()"></div>
+            <div><div class="il">تمريض</div><input class="inpm" type="number" id="cn" value="0" min="0" oninput="liveCalc()"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+            <div><div class="il">إجمالي المرضى</div><input class="inpm" type="number" id="tp" placeholder="مثال: 44" oninput="liveCalc()"></div>
+            <div style="padding-top:12px"><div class="iv" id="r_comp" style="font-size:14px;color:#6B92AA">—</div><div class="it">شكاوى/100 | هدف ≤2</div></div>
+          </div>
+        </div>
+        <div class="icard">
+          <div class="ict"><span class="tag-i">إدخال</span>الاستجابة والجودة</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+            <div><div class="il">محلولة ≤48h</div><input class="inpm" type="number" id="res_n" oninput="liveCalc()"></div>
+            <div><div class="il">إجمالي الشكاوى</div><input class="inpm" type="number" id="res_d" oninput="liveCalc()"></div>
+            <div><div class="il">أيام إغلاق (مجموع)</div><input class="inpm" type="number" id="cl_n" oninput="liveCalc()"></div>
+            <div><div class="il">شكاوى مغلقة</div><input class="inpm" type="number" id="cl_d" oninput="liveCalc()"></div>
+          </div>
+          <div class="ires">
+            <div><div class="iv" id="r_res" style="font-size:14px;color:#6B92AA">—</div><div class="it">حل ≤48h | هدف ≥90%</div></div>
+            <div><div class="iv" id="r_cl" style="font-size:14px;color:#6B92AA">—</div><div class="it">وقت الإغلاق | هدف ≤3 أيام</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- NPS + Additional KPIs -->
+    <div class="fsec">
+      <div class="fstitle fs-p">القسم الرابع: مؤشرات إضافية (مقترحات + NPS)</div>
+      <div class="ig2">
+        <div class="icard">
+          <div class="ict"><span class="tag-i">إدخال</span>NPS + معدلات الشكاوى</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+            <div><div class="il">% المروّجون (9-10 من 10)</div><input class="inpm" type="number" id="np_p" min="0" max="100" oninput="liveCalc()"></div>
+            <div><div class="il">% المنتقدون (1-6 من 10)</div><input class="inpm" type="number" id="np_d" min="0" max="100" oninput="liveCalc()"></div>
+            <div><div class="il">شكاوى أُعيد فتحها</div><input class="inpm" type="number" id="ro_n" oninput="liveCalc()"></div>
+            <div><div class="il">إجمالي الشكاوى المغلقة</div><input class="inpm" type="number" id="ro_d" oninput="liveCalc()"></div>
+            <div><div class="il">شكاوى خضعت لـ RCA</div><input class="inpm" type="number" id="rc_n" oninput="liveCalc()"></div>
+            <div><div class="il">الشكاوى الجسيمة/المتكررة</div><input class="inpm" type="number" id="rc_d" oninput="liveCalc()"></div>
+          </div>
+          <div class="ires" style="flex-wrap:wrap;gap:8px">
+            <div><div class="iv" id="r_nps" style="font-size:14px;color:#6B92AA">—</div><div class="it">NPS | هدف ≥50</div></div>
+            <div><div class="iv" id="r_ro" style="font-size:14px;color:#6B92AA">—</div><div class="it">إعادة فتح | هدف ≤5%</div></div>
+          </div>
+        </div>
+        <div class="icard">
+          <div class="ict"><span class="tag-i">إدخال</span>المقترحات ومعدل التكرار</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+            <div><div class="il">شكاوى بنفس السبب</div><input class="inpm" type="number" id="rr_n" oninput="liveCalc()"></div>
+            <div><div class="il">إجمالي الشكاوى</div><input class="inpm" type="number" id="rr_d" oninput="liveCalc()"></div>
+            <div><div class="il">مقترحات مطبّقة</div><input class="inpm" type="number" id="sg_n" oninput="liveCalc()"></div>
+            <div><div class="il">إجمالي المقترحات</div><input class="inpm" type="number" id="sg_d" oninput="liveCalc()"></div>
+            <div><div class="il">مجموع أيام مراجعة المقترحات</div><input class="inpm" type="number" id="st_n" oninput="liveCalc()"></div>
+            <div><div class="il">عدد المقترحات المقرّر فيها</div><input class="inpm" type="number" id="st_d" oninput="liveCalc()"></div>
+          </div>
+          <div class="ires" style="flex-wrap:wrap;gap:8px">
+            <div><div class="iv" id="r_rr" style="font-size:14px;color:#6B92AA">—</div><div class="it">تكرار الشكوى | هدف ≤10%</div></div>
+            <div><div class="iv" id="r_sg" style="font-size:14px;color:#6B92AA">—</div><div class="it">تطبيق المقترحات | هدف ≥50%</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="savebar">
+      <span class="saved-msg" id="saved-msg">✓ تم الحفظ وتحديث الداشبورد</span>
+      <button class="btn-s" onclick="goTab('monthly',document.querySelectorAll('.tb')[1])">عرض الداشبورد ←</button>
+      <button class="btn-p" onclick="saveMo()">💾 حفظ وتحديث الداشبورد</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════ TAB: MONTHLY ═══════ -->
+<div id="tab-monthly">
+  <div class="mnav" id="mnav"><span class="mnav-l">الشهر:</span></div>
+  <div class="alert-b" id="alert-b"></div>
+  <!-- 4 main dept cards -->
+  <div class="kgrid4" id="kgrid4-main"></div>
+  <!-- Charts -->
+  <div class="chart-row">
+    <div class="card">
+      <div class="ct">اتجاه الرضا — الأقسام الأربعة</div>
+      <div class="cs" id="trend-cs">الهدف 85%</div>
+      <div class="leg">
+        <span class="li"><span class="ld" style="background:#0EA5E9"></span>الكبد</span>
+        <span class="li"><span class="ld" style="background:#10B981"></span>الأعصاب</span>
+        <span class="li"><span class="ld" style="background:#A78BFA"></span>الباطنة</span>
+        <span class="li"><span class="ld" style="background:#F59E0B"></span>الجلدية</span>
+        <span class="li"><span class="ld" style="background:rgba(255,255,255,.2)"></span>الهدف</span>
+      </div>
+      <div style="position:relative;height:180px"><canvas id="trendC"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">مقارنة الأقسام — هذا الشهر</div>
+      <div class="cs" id="bar-cs">مقارنة نسبة الرضا</div>
+      <div style="position:relative;height:180px"><canvas id="barC"></canvas></div>
+    </div>
+  </div>
+  <!-- Overall + complaints row -->
+  <div class="kgrid4" id="kgrid4-kpis" style="padding-top:10px"></div>
+  <!-- Department detail panels -->
+  <div style="padding:10px 20px 0">
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin-bottom:9px;display:flex;align-items:center;gap:8px">الأبعاد التفصيلية لكل قسم<span style="flex:1;height:1px;background:var(--brd);display:block"></span></div>
+    <div class="dept-panel-grid" id="dept-panels"></div>
+  </div>
+  <!-- Additional KPI trend charts -->
+  <div style="padding:10px 20px 0">
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin-bottom:9px;display:flex;align-items:center;gap:8px">اتجاه المؤشرات الإضافية<span style="flex:1;height:1px;background:var(--brd);display:block"></span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+      <div class="card">
+        <div class="ct" style="font-size:11px">NPS — Net Promoter Score</div>
+        <div class="cs">الهدف ≥50</div>
+        <div style="position:relative;height:110px"><canvas id="npsC"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ct" style="font-size:11px">الشكاوى والاستجابة</div>
+        <div class="cs">معدل الحل ≤48h + إعادة الفتح</div>
+        <div style="position:relative;height:110px"><canvas id="respC"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ct" style="font-size:11px">المقترحات والتكرار</div>
+        <div class="cs">تطبيق المقترحات + تكرار الشكوى</div>
+        <div style="position:relative;height:110px"><canvas id="suggC"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div style="height:18px"></div>
+</div>
+
+<!-- ═══════ TAB: AGGREGATED ═══════ -->
+<div id="tab-aggregated" style="display:none">
+<div class="pad">
+  <div id="pbrow-outer">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px" id="pbrow"></div>
+    <div id="yr-rows" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div>
+    <div style="background:var(--card);border:1px solid var(--brd);border-radius:8px;padding:10px;margin-bottom:8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+        <span style="font-size:10px;color:var(--mut)">اختيار دقيق للأشهر:</span>
+        <div style="display:flex;gap:5px">
+          <button class="btn-s" style="font-size:10px;padding:3px 10px" onclick="selAllMo(true)">تحديد الكل</button>
+          <button class="btn-s" style="font-size:10px;padding:3px 10px" onclick="selAllMo(false)">إلغاء الكل</button>
+        </div>
+      </div>
+      <div id="mo-checks" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+    <div id="pinfo" class="pinfo"></div>
+  </div>
+  <div class="ag4" id="ag4"></div>
+  <div class="agcr">
+    <div class="ac"><div class="ct">متوسط رضا الأقسام</div><div class="cs">للفترة المختارة</div><div style="position:relative;height:185px"><canvas id="aggBarC"></canvas></div></div>
+    <div class="ac"><div class="ct">توزيع حالة المؤشرات</div><div id="donut-l" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:10px"></div><div style="position:relative;height:160px"><canvas id="aggDnC"></canvas></div></div>
+  </div>
+  <div style="background:var(--card);border:1px solid var(--brd);border-radius:10px;overflow:hidden">
+    <div style="padding:10px 14px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:12px;font-weight:700">جدول المؤشرات التفصيلي</span>
+      <span style="font-size:10px;color:var(--mut)" id="tbl-lbl"></span>
+    </div>
+    <div style="overflow-x:auto"><table class="ktbl" id="agg-tbl"></table></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════ TAB: RESULTS ═══════ -->
+<div id="tab-results" style="display:none">
+<div class="pad">
+  <div class="sec">الفترة الزمنية</div>
+  <div style="display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap" id="res-periods"></div>
+  <div class="sg" id="sg"></div>
+  <div class="sec">جدول المؤشرات</div>
+  <div style="overflow-x:auto;background:var(--card);border:1px solid var(--brd);border-radius:10px">
+    <table style="width:100%;border-collapse:collapse;font-size:11px" id="res-tbl"></table>
+  </div>
+</div>
+</div>
+
+<!-- ═══════ TAB: COMPARE ═══════ -->
+<div id="tab-compare" style="display:none">
+<div class="pad">
+  <div class="sec">التحليل المقارن بين شهرين</div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="cmp-sel-row">
+      <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;color:var(--mut)">الشهر الأول</span><select class="inp" id="cmp-a" style="width:200px" onchange="renderCmp()"></select></div>
+      <div style="font-size:22px;color:var(--mut);padding-bottom:4px">&#8596;</div>
+      <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;color:var(--mut)">الشهر الثاني</span><select class="inp" id="cmp-b" style="width:200px" onchange="renderCmp()"></select></div>
+    </div>
+  </div>
+  <div id="cmp-alert" style="margin-bottom:12px"></div>
+  <div class="cmp-cards4" id="cmp-cards"></div>
+  <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:14px">
+    <div style="background:var(--card);border:1px solid var(--brd);border-radius:10px;overflow:hidden">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--brd);font-size:12px;font-weight:700">مقارنة تفصيلية</div>
+      <div style="overflow-x:auto"><table id="cmp-tbl" style="width:100%;border-collapse:collapse;font-size:11px"></table></div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:14px">
+      <div class="ct" style="margin-bottom:4px">مخطط الرادار</div>
+      <div class="cs">المؤشرات الرئيسية</div>
+      <div style="position:relative;height:270px"><canvas id="cmp-radar"></canvas></div>
+    </div>
+  </div>
+  <div class="card"><div class="ct" style="margin-bottom:10px">تحليل الفجوات</div><div id="cmp-gaps"></div></div>
+</div>
+</div>
+
+
+<!-- ═══════ TAB: DEPT COMPARISON ═══════ -->
+<div id="tab-deptcmp" style="display:none">
+<div class="pad">
+  <div class="sec">مقارنة الأقسام — شهر: <span id="dc-month-lbl" style="color:var(--blu)">—</span></div>
+
+  <!-- Month selector -->
+  <div style="display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap" id="dc-month-btns"></div>
+
+  <!-- 4 dept overview cards -->
+  <div class="kgrid4" id="dc-dept-cards" style="margin-bottom:14px"></div>
+
+  <!-- Charts row -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+    <div class="card">
+      <div class="ct">مقارنة الأقسام — الأبعاد الثمانية (Radar)</div>
+      <div class="cs">كل قسم على الأبعاد الثمانية للاستبيان</div>
+      <div style="position:relative;height:300px"><canvas id="dc-radar"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">مقارنة الأقسام — مؤشرات مشتقة</div>
+      <div class="cs">Nursing · Physician · Environment · Food · Admission</div>
+      <div style="position:relative;height:300px"><canvas id="dc-bar"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Derived KPI cards -->
+  <div class="sec">المؤشرات المشتقة من الأبعاد — محسوبة تلقائياً</div>
+  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px" id="dc-derived-cards"></div>
+
+  <!-- Dimension breakdown per dept -->
+  <div class="sec">تفصيل الأبعاد لكل قسم</div>
+  <div style="overflow-x:auto;background:var(--card);border:1px solid var(--brd);border-radius:10px;margin-bottom:14px">
+    <table id="dc-dim-table" style="width:100%;border-collapse:collapse;font-size:11px"></table>
+  </div>
+
+  <!-- AUTO SUGGESTIONS -->
+  <div class="sec">💡 المقترحات التلقائية — مبنية على البيانات</div>
+  <div id="dc-suggestions" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+</div>
+</div>
+
+
+
+<!-- ═══════ TAB: CALC CHECK ═══════ -->
+<div id="tab-calccheck" style="display:none">
+<div class="pad">
+  <div style="font-size:14px;font-weight:700;margin-bottom:4px">🧮 الحساب والتحقق</div>
+  <div style="font-size:10px;color:var(--mut);margin-bottom:14px">اختاري أي شهر من أي سنة لمراجعة وحساب جميع المؤشرات</div>
+
+  <!-- Month selector grouped by year -->
+  <div class="card" style="margin-bottom:14px">
+    <div id="calc-year-rows" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+  <div id="calc-selected-label" class="guide-note" style="display:none"><span class="icon">📅</span><div id="calc-selected-text"></div></div>
+
+  <!-- Results grid -->
+  <div id="calc-results" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px"></div>
+
+  <!-- Detailed breakdown -->
+  <div class="sec">تفصيل المؤشرات المشتقة من الأبعاد</div>
+  <div id="calc-derived" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px"></div>
+
+  <!-- Dept breakdown table -->
+  <div class="sec">تفصيل الأقسام</div>
+  <div style="overflow-x:auto;background:var(--card);border:1px solid var(--brd);border-radius:10px">
+    <table id="calc-dept-tbl" style="width:100%;border-collapse:collapse;font-size:11px"></table>
+  </div>
+</div>
+</div>
+
+<!-- ═══════ TAB: KPI CARDS ═══════ -->
+<div id="tab-kpicards" style="display:none">
+<div class="pad">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-size:14px;font-weight:700">بطاقات مؤشرات الأداء</div>
+      <div style="font-size:10px;color:var(--mut);margin-top:2px">KPI Indicator Cards — طبقاً لمعايير JCI / GAHAR / CBAHI | الأهداف قابلة للتعديل</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap" id="kpi-count-badges"></div>
+  </div>
+  <!-- Domain filter -->
+  <div class="kc-filter">
+    <button class="kc-fb on" data-dom="all">الكل</button>
+    <button class="kc-fb" data-dom="satisfaction">😊 رضا المريض</button>
+    <button class="kc-fb" data-dom="derived">📐 مشتقة من الرضا</button>
+    <button class="kc-fb" data-dom="complaints">📣 الشكاوى والاستجابة</button>
+    <button class="kc-fb" data-dom="quality">🔬 جودة الخدمة</button>
+  </div>
+  <div class="kc-grid" id="kc-grid"></div>
+</div>
+</div>
+
+<!-- ═══════ TAB: EXPORT ═══════ -->
+<div id="tab-export" style="display:none">
+<div class="pad">
+  <div class="sec">تصدير التقرير</div>
+  <div class="ex-grid">
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px">🖨️ تصدير PDF</div>
+      <div style="font-size:10px;color:var(--mut);margin-bottom:12px">اختر الصفحة المراد تصديرها</div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <button class="btn-s" style="text-align:right;padding:10px 14px" onclick="expPDF('monthly','الداشبورد الشهري')">📊 الداشبورد الشهري</button>
+        <button class="btn-s" style="text-align:right;padding:10px 14px" onclick="expPDF('aggregated','الفترات المجمعة')">📈 الفترات المجمّعة</button>
+        <button class="btn-s" style="text-align:right;padding:10px 14px" onclick="expPDF('results','النتائج')">🔢 النتائج والمقارنة</button>
+        <button class="btn-s" style="text-align:right;padding:10px 14px" onclick="expPDF('compare','التحليل المقارن')">📐 التحليل المقارن</button>
+      </div>
+      <div id="pdf-status" style="font-size:10px;color:#34D399;margin-top:10px;min-height:18px"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px">📊 تصدير البيانات</div>
+      <div style="font-size:10px;color:var(--mut);margin-bottom:12px">تصدير البيانات لاستخدامها خارج النظام</div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <button class="btn-s" style="text-align:right;padding:10px 14px" onclick="expCSV()">📊 CSV — يفتح في Excel</button>
+        <button class="btn-p" style="text-align:right;padding:10px 14px" onclick="expJSON()">💾 نسخة احتياطية JSON</button>
+        <button class="btn-s" style="text-align:right;padding:10px 14px" onclick="document.getElementById('imp-f').click()">📁 استيراد نسخة احتياطية</button>
+      </div>
+      <div style="margin-top:12px;font-size:10px;color:var(--mut);background:rgba(0,0,0,.2);padding:9px;border-radius:6px;line-height:1.7">⚡ البيانات محفوظة في المتصفح. احفظ JSON بانتظام.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="imp-f" accept=".json" style="display:none" onchange="loadJSON(this)">
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════════
+const MN={1:'يناير',2:'فبراير',3:'مارس',4:'أبريل',5:'مايو',6:'يونيو',
+          7:'يوليو',8:'أغسطس',9:'سبتمبر',10:'أكتوبر',11:'نوفمبر',12:'ديسمبر'};
+
+const DEPTS=[
+  {k:'k',name:'قسم الكبد',     color:'#0EA5E9',dd:'k_dd',dn:'k_dn',ri:'r_kabd',si:'s_kabd'},
+  {k:'n',name:'قسم الأعصاب',   color:'#10B981',dd:'n_dd',dn:'n_dn',ri:'r_asab',si:'s_asab'},
+  {k:'b',name:'قسم الباطنة',   color:'#A78BFA',dd:'b_dd',dn:'b_dn',ri:'r_bata',si:'s_bata'},
+  {k:'j',name:'قسم الجلدية',   color:'#F59E0B',dd:'j_dd',dn:'j_dn',ri:'r_jeld',si:'s_jeld'},
+];
+
+const DIMS=[
+  'سرعة إجراءات الدخول',
+  'الانتظار للحصول على الخدمة',
+  'معاملة ومهارة فريق التمريض',
+  'كفاءة الطبيب الاستشاري',
+  'صيانة الغرفة ونظامها',
+  'نظافة الغرفة',
+  'جودة الطعام',
+  'الانطباع العام',
+];
+
+const KMETA=[
+  {k:'kabd',l:'رضا قسم الكبد',    t:0.85,dir:'h',fmt:'p'},
+  {k:'asab',l:'رضا قسم الأعصاب',  t:0.85,dir:'h',fmt:'p'},
+  {k:'bata',l:'رضا قسم الباطنة',  t:0.85,dir:'h',fmt:'p'},
+  {k:'jeld',l:'رضا قسم الجلدية',  t:0.85,dir:'h',fmt:'p'},
+  {k:'ov',  l:'متوسط الرضا العام',t:0.85,dir:'h',fmt:'p'},
+  {k:'c100',l:'شكاوى / 100 مريض', t:2,   dir:'l',fmt:'n'},
+  {k:'res', l:'حل الشكاوى ≤48h',  t:0.90,dir:'h',fmt:'p'},
+  {k:'cl',  l:'وقت إغلاق الشكوى', t:3,   dir:'l',fmt:'d'},
+];
+
+const STD_Q={Q1:[1,2,3],Q2:[4,5,6],Q3:[7,8,9],Q4:[10,11,12],H1:[1,2,3,4,5,6],H2:[7,8,9,10,11,12]};
+
+// Historical data — March 2026 from official document (44 surveys)
+// Calculated: البسط = مجموع نقاط ÷ (8 معايير × 5 max) = متوسط مرجّح لكل مستجيب
+// مارس 2026: كبد=10، أعصاب=10، باطنة=16، جلدية=8 → مجموع=44
+const HIST=[
+  {key:'2026-3',month:3,year:2026,label:'مارس 2026',locked:false,
+   // قسم الكبد: 10 مستجيبين — من المستند كلهم "ممتاز" معظم الأبعاد
+   k_dd:10, k_dn:9.875,  // (10×5×7 + 10×4×1) / (10×8×5) × 10 ≈ محسوبة
+   // قسم الأعصاب: 10 مستجيبين
+   n_dd:10, n_dn:9.85,
+   // قسم الباطنة: 16 مستجيبين (13+2+1 في أغلب المعايير)
+   b_dd:16, b_dn:14.8,
+   // قسم الجلدية: 8 مستجيبين
+   j_dd:8,  j_dn:7.875,
+   cf:0,ca:0,cd:0,cn:0,tp:44,
+   res_n:null,res_d:null,cl_n:null,cl_d:null,
+   // Dimension details per dept
+   dims:{
+     k:[{v:100},{v:100},{v:100},{v:100},{v:100},{v:100},{v:100},{v:100}],
+     n:[{v:100},{v:100},{v:100},{v:100},{v:100},{v:90},{v:75},{v:90}],
+     b:[{v:95},{v:90},{v:100},{v:100},{v:90},{v:100},{v:81.25},{v:81.25}],
+     j:[{v:100},{v:100},{v:100},{v:100},{v:100},{v:100},{v:81.25},{v:87.5}]
+   }
+  }
+];
+
+const FIELDS=['k_dd','k_dn','n_dd','n_dn','b_dd','b_dn','j_dd','j_dn',
+              'cf','ca','cd','cn','tp',
+              'res_n','res_d','cl_n','cl_d',
+              'ro_n','ro_d',   // إعادة فتح الشكوى
+              'rc_n','rc_d',   // RCA
+              'rr_n','rr_d',   // تكرار الشكوى
+              'sg_n','sg_d',   // تطبيق المقترحات
+              'st_n','st_d',   // وقت مراجعة المقترح
+              'np_p','np_d'    // NPS
+             ];
+
+// ═══════════════════════════════════════════════════════════
+// CORE CALC
+// ═══════════════════════════════════════════════════════════
+function calcKPIs(m){
+  const kabd = m.k_dd>0 ? m.k_dn/m.k_dd : null;
+  const asab = m.n_dd>0 ? m.n_dn/m.n_dd : null;
+  const bata = m.b_dd>0 ? m.b_dn/m.b_dd : null;
+  const jeld = m.j_dd>0 ? m.j_dn/m.j_dd : null;
+  const depts=[kabd,asab,bata,jeld].filter(v=>v!==null);
+  const ov = depts.length ? depts.reduce((a,b)=>a+b,0)/depts.length : null;
+  const tc = (m.cf||0)+(m.ca||0)+(m.cd||0)+(m.cn||0);
+  const c100 = (m.tp||0)>0 ? tc/m.tp*100 : null;
+  return {
+    kabd, asab, bata, jeld, ov, tc, c100,
+    res: m.res_d>0 ? m.res_n/m.res_d : null,
+    cl:  m.cl_d>0  ? m.cl_n/m.cl_d   : null,
+    ro:  m.ro_d>0  ? m.ro_n/m.ro_d   : null,    // إعادة فتح الشكوى
+    rc:  m.rc_d>0  ? m.rc_n/m.rc_d   : null,    // تحويل لـ RCA
+    rr:  m.rr_d>0  ? m.rr_n/m.rr_d   : null,    // تكرار الشكوى
+    sg:  m.sg_d>0  ? m.sg_n/m.sg_d   : null,    // تطبيق المقترحات
+    st:  m.st_d>0  ? m.st_n/m.st_d   : null,    // وقت مراجعة المقترح
+    nps: (m.np_p!==null&&m.np_p!==undefined&&m.np_d!==null) ? m.np_p-m.np_d : null,
+  };
+}
+
+function st(v,t,dir){
+  if(v===null||v===undefined||isNaN(v)) return 'x';
+  const ok=dir==='h'?v>=t:v<=t;
+  const warn=dir==='h'?v>=t*0.88:v<=t*1.25;
+  return ok?'g':warn?'a':'r';
+}
+function sc(s){return s==='g'?'#34D399':s==='a'?'#FCD34D':s==='r'?'#FCA5A5':'#6B92AA';}
+function sb(s){return s==='g'?'bg':s==='a'?'bb':s==='r'?'br':'bx';}
+function sl(s){return s==='g'?'ممتاز ✓':s==='a'?'مراقبة ⚡':s==='r'?'تنبيه ✗':'—';}
+function fp(v){return v!==null&&!isNaN(v)?(v*100).toFixed(1)+'%':'—';}
+function fn(v,u=''){return v!==null&&!isNaN(v)?v.toFixed(1)+(u?' '+u:''):'—';}
+function fv(km,v){
+  if(v===null||v===undefined||isNaN(v)) return '—';
+  if(km.fmt==='p') return (v*100).toFixed(1)+'%';
+  if(km.fmt==='d') return v.toFixed(1)+' يوم';
+  return v.toFixed(1);
+}
+function avg(arr){const v=arr.filter(x=>x!==null&&!isNaN(x));return v.length?v.reduce((a,b)=>a+b)/v.length:null;}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2800);}
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let allMonths=[], curKey=null, curMi=0, selMoKeys=[];
+let trendCh=null,barCh=null,aggBarC=null,aggDnC=null,cmpR=null,npsCh=null,respCh=null,suggCh=null;
+let curAgg='all', curResPeriod='all';
+
+function loadData(){
+  const s=localStorage.getItem('kpi_batina_v1');
+  allMonths=s?JSON.parse(s):[];
+  HIST.forEach(h=>{
+    const i=allMonths.findIndex(m=>m.key===h.key);
+    if(i===-1) allMonths.unshift({...h});
+    else allMonths[i]={...allMonths[i],...h,locked:true};
+  });
+  allMonths.sort((a,b)=>a.year!==b.year?a.year-b.year:a.month-b.month);
+  save();
+}
+function save(){localStorage.setItem('kpi_batina_v1',JSON.stringify(allMonths));}
+
+// ═══════════════════════════════════════════════════════════
+// ENTRY TAB
+// ═══════════════════════════════════════════════════════════
+function buildDimsTable(){
+  const tbody=document.getElementById('dims-tbody');
+  if(!tbody) return;
+  tbody.innerHTML=DIMS.map((dim,di)=>{
+    const cells=DEPTS.map(d=>`<td style="padding:6px 8px;border-bottom:1px solid rgba(30,58,82,.4);text-align:center">
+      <div style="display:flex;justify-content:center;gap:3px">
+        <input class="inpm" type="number" id="dim_${d.k}_${di}_e" placeholder="م" min="0" style="width:38px;font-size:10px;padding:3px" oninput="calcFromDims()">
+        <input class="inpm" type="number" id="dim_${d.k}_${di}_g" placeholder="جج" min="0" style="width:38px;font-size:10px;padding:3px" oninput="calcFromDims()">
+        <input class="inpm" type="number" id="dim_${d.k}_${di}_j" placeholder="ج" min="0" style="width:38px;font-size:10px;padding:3px" oninput="calcFromDims()">
+      </div></td>`).join('');
+    return `<tr><td style="padding:7px 10px;border-bottom:1px solid rgba(30,58,82,.4);font-size:11px">${dim}</td>${cells}</tr>`;
+  }).join('');
+}
+
+function calcFromDims(){
+  DEPTS.forEach(d=>{
+    let totalPts=0, totalResps=0;
+    DIMS.forEach((_, di)=>{
+      const v5=parseFloat(document.getElementById(`dim_${d.k}_${di}_5`)?.value)||0; // ممتاز
+      const v4=parseFloat(document.getElementById(`dim_${d.k}_${di}_4`)?.value)||0; // جيد جداً
+      const v3=parseFloat(document.getElementById(`dim_${d.k}_${di}_3`)?.value)||0; // جيد
+      const v2=parseFloat(document.getElementById(`dim_${d.k}_${di}_2`)?.value)||0; // مقبول
+      const v1=parseFloat(document.getElementById(`dim_${d.k}_${di}_1`)?.value)||0; // سيء
+      totalPts += v5*5 + v4*4 + v3*3 + v2*2 + v1*1;
+      if(di===0) totalResps = v5+v4+v3+v2+v1;
+    });
+    if(totalResps>0){
+      const dd_el=document.getElementById(d.dd);
+      const dn_el=document.getElementById(d.dn);
+      if(dd_el&&!dd_el.value) dd_el.value=totalResps;
+      // dn = weighted average per respondent (normalized to 0-1 range by dividing by max 5)
+      if(dn_el) dn_el.value=(totalPts/(DIMS.length*5*totalResps)*totalResps).toFixed(3);
+    }
+  });
+  liveCalc();
+}
+
+function liveCalc(){
+  DEPTS.forEach(d=>{
+    const n=parseFloat(document.getElementById(d.dn)?.value)||0;
+    const den=parseFloat(document.getElementById(d.dd)?.value)||0;
+    const v=den>0?n/den:null;
+    const s=v!==null?st(v,0.85,'h'):'x';
+    const el=document.getElementById(d.ri);
+    const sel=document.getElementById(d.si);
+    if(el){el.textContent=v!==null?(v*100).toFixed(1)+'%':'—';el.style.color=sc(s);}
+    if(sel){sel.textContent=sl(s);sel.className='ib '+sb(s);}
+  });
+  // complaints
+  const food=parseFloat(document.getElementById('cf')?.value)||0;
+  const adm=parseFloat(document.getElementById('ca')?.value)||0;
+  const doc=parseFloat(document.getElementById('cd')?.value)||0;
+  const nur=parseFloat(document.getElementById('cn')?.value)||0;
+  const pts=parseFloat(document.getElementById('tp')?.value)||0;
+  const tc=food+adm+doc+nur;
+  const cv=pts>0?tc/pts*100:null;
+  const cel=document.getElementById('r_comp');
+  if(cel){cel.textContent=cv!==null?cv.toFixed(1)+'/100':'—';cel.style.color=sc(st(cv,2,'l'));}
+  // response
+  const rn=parseFloat(document.getElementById('res_n')?.value)||0;
+  const rd=parseFloat(document.getElementById('res_d')?.value)||0;
+  const rv=rd>0?rn/rd:null;
+  const rel=document.getElementById('r_res');
+  if(rel){rel.textContent=rv!==null?(rv*100).toFixed(1)+'%':'—';rel.style.color=sc(st(rv,0.90,'h'));}
+  const cn2=parseFloat(document.getElementById('cl_n')?.value)||0;
+  const cd2=parseFloat(document.getElementById('cl_d')?.value)||0;
+  const clv=cd2>0?cn2/cd2:null;
+  const clel=document.getElementById('r_cl');
+  if(clel){clel.textContent=clv!==null?clv.toFixed(1)+' يوم':'—';clel.style.color=sc(st(clv,3,'l'));}
+  // NPS
+  const npp=parseFloat(document.getElementById('np_p')?.value);
+  const npd=parseFloat(document.getElementById('np_d')?.value);
+  if(!isNaN(npp)&&!isNaN(npd)){const nps=npp-npd;const el=document.getElementById('r_nps');if(el){el.textContent=(nps>=0?'+':'')+nps.toFixed(0);el.style.color=sc(st(nps,50,'h'));}}
+  // Reopen
+  const ron=parseFloat(document.getElementById('ro_n')?.value)||0,rod=parseFloat(document.getElementById('ro_d')?.value)||0;
+  const rov=rod>0?ron/rod:null;const roel=document.getElementById('r_ro');
+  if(roel){roel.textContent=rov!==null?(rov*100).toFixed(1)+'%':'—';roel.style.color=sc(st(rov,0.05,'l'));}
+  // Recurrence
+  const rrn=parseFloat(document.getElementById('rr_n')?.value)||0,rrd=parseFloat(document.getElementById('rr_d')?.value)||0;
+  const rrv=rrd>0?rrn/rrd:null;const rrel=document.getElementById('r_rr');
+  if(rrel){rrel.textContent=rrv!==null?(rrv*100).toFixed(1)+'%':'—';rrel.style.color=sc(st(rrv,0.10,'l'));}
+  // Suggestions
+  const sgn=parseFloat(document.getElementById('sg_n')?.value)||0,sgd=parseFloat(document.getElementById('sg_d')?.value)||0;
+  const sgv=sgd>0?sgn/sgd:null;const sgel=document.getElementById('r_sg');
+  if(sgel){sgel.textContent=sgv!==null?(sgv*100).toFixed(1)+'%':'—';sgel.style.color=sc(st(sgv,0.50,'h'));}
+}
+
+function renderChips(){
+  document.getElementById('mc-grid').innerHTML=allMonths.map(m=>{
+    const k=calcKPIs(m),hasData=k&&k.ov!==null;
+    const cls=curKey===m.key?'mc on':'mc';
+    const sc2=m.locked?'s-ok':hasData?'s-half':'s-no';
+    const lockIcon=m.locked?'🔒':'🔓';
+    const lockTitle=m.locked?'مقفول — اضغط لفك القفل والتعديل':'مفتوح للتعديل — اضغط للقفل';
+    return `<div class="${cls}" style="position:relative">
+      <div onclick="openMonth('${m.key}')" style="flex:1;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%">
+        <span class="mc-n">${m.label}</span>
+        <span class="mc-s ${sc2}">${m.locked?'🔒 مقفول':hasData?'✓ بيانات':'فارغ'}</span>
+      </div>
+      <button onclick="event.stopPropagation();toggleLock('${m.key}')" title="${lockTitle}"
+        style="position:absolute;top:5px;left:5px;background:transparent;border:none;cursor:pointer;font-size:13px;padding:2px;opacity:.7" 
+      >${lockIcon}</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleLock(key){
+  const idx=allMonths.findIndex(m=>m.key===key);
+  if(idx===-1) return;
+  allMonths[idx].locked=!allMonths[idx].locked;
+  save();
+  renderChips();
+  // If currently viewing this month, update form readonly states
+  if(curKey===key) openMonth(key);
+  toast(allMonths[idx].locked?'🔒 تم قفل '+allMonths[idx].label:'🔓 تم فتح '+allMonths[idx].label+' للتعديل');
+}
+
+function openMonth(key){
+  curKey=key;
+  const m=allMonths.find(x=>x.key===key);
+  if(!m) return;
+  document.getElementById('kform-title').textContent=m.label+(m.locked?' 🔒':'');
+  document.getElementById('kform').classList.add('on');
+  FIELDS.forEach(f=>{
+    const el=document.getElementById(f);
+    if(!el) return;
+    el.value=(m[f]!==null&&m[f]!==undefined)?m[f]:'';
+    el.readOnly=!!m.locked; el.style.opacity=m.locked?'0.65':'1';
+  });
+  // Fill dimension table if historical
+  if(m.dims){
+    DEPTS.forEach(d=>{
+      const ddata=m.dims[d.k];
+      if(ddata){
+        DIMS.forEach((_,di)=>{
+          const pe=document.getElementById(`dim_${d.k}_${di}_e`);
+          if(pe){pe.value='';pe.readOnly=m.locked;pe.style.opacity=m.locked?'0.6':'1';}
+          const pg=document.getElementById(`dim_${d.k}_${di}_g`);
+          if(pg){pg.value='';pg.readOnly=m.locked;pg.style.opacity=m.locked?'0.6':'1';}
+        });
+      }
+    });
+  }
+  liveCalc();
+  renderChips();
+  // Update lock button state
+  const lbtn=document.getElementById('lock-btn');
+  if(lbtn) lbtn.textContent=m.locked?'🔓 فك القفل':'🔒 قفل';
+  document.getElementById('kform').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function addMonth(){
+  const mo=parseInt(document.getElementById('nm').value);
+  const yr=parseInt(document.getElementById('ny').value);
+  const key=yr+'-'+mo;
+  if(allMonths.find(x=>x.key===key)){toast('هذا الشهر موجود بالفعل');return;}
+  const m={key,month:mo,year:yr,label:MN[mo]+' '+yr,locked:false};
+  FIELDS.forEach(f=>{m[f]=null;});
+  m.cf=0;m.ca=0;m.cd=0;m.cn=0;
+  allMonths.push(m);
+  allMonths.sort((a,b)=>a.year!==b.year?a.year-b.year:a.month-b.month);
+  if(!selMoKeys.includes(key)) selMoKeys.push(key);
+  save(); renderChips(); openMonth(key);
+  toast('✓ تمت إضافة '+MN[mo]+' '+yr);
+}
+
+function clearMo(){
+  if(!curKey) return;
+  const m=allMonths.find(x=>x.key===curKey);
+  if(m&&m.locked){toast('🔒 الشهر مقفول — اضغط فك القفل أولاً');return;}
+  FIELDS.forEach(f=>{const el=document.getElementById(f);if(el)el.value='';});
+  liveCalc();
+}
+
+function deleteMo(){
+  if(!curKey) return;
+  const m=allMonths.find(x=>x.key===curKey);
+  // historical months can now be deleted if user confirms
+  if(m&&m.locked){toast('🔒 الشهر مقفول — فك القفل أولاً للحذف');return;}
+  if(!confirm('حذف '+m.label+'؟')) return;
+  allMonths=allMonths.filter(x=>x.key!==curKey);
+  selMoKeys=selMoKeys.filter(k=>k!==curKey);
+  save(); curKey=null;
+  document.getElementById('kform').classList.remove('on');
+  renderChips();
+}
+
+function saveMo(){
+  if(!curKey) return;
+  const m=allMonths.find(x=>x.key===curKey);
+  if(m&&m.locked){toast('🔒 الشهر مقفول — اضغط فك القفل أولاً');return;}
+  const idx=allMonths.findIndex(x=>x.key===curKey);
+  FIELDS.forEach(f=>{
+    const el=document.getElementById(f);
+    if(el){const v=el.value;allMonths[idx][f]=v!==''?parseFloat(v):null;}
+  });
+  if(!selMoKeys.includes(curKey)) selMoKeys.push(curKey);
+  save(); renderChips();
+  const msg=document.getElementById('saved-msg');
+  msg.style.display='inline'; setTimeout(()=>msg.style.display='none',2500);
+  toast('✓ تم الحفظ وتحديث الداشبورد');
+}
+
+// ═══════════════════════════════════════════════════════════
+// MONTHLY DASHBOARD
+// ═══════════════════════════════════════════════════════════
+function buildMonthNav(){
+  const nav=document.getElementById('mnav');
+  nav.querySelectorAll('.mbtn').forEach(b=>b.remove());
+  allMonths.forEach((m,i)=>{
+    const btn=document.createElement('button');
+    btn.className='mbtn'+(i===curMi?' on':'');
+    btn.textContent=m.label;
+    btn.addEventListener('click',()=>{
+      curMi=i;
+      nav.querySelectorAll('.mbtn').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+      renderMonthly();
+    });
+    nav.appendChild(btn);
+  });
+  if(allMonths.length>0){
+    const f=allMonths[0].label,l=allMonths[allMonths.length-1].label;
+    document.getElementById('trend-cs').textContent=f+' — '+l+' | الهدف 85%';
+    document.getElementById('bar-cs').textContent='مقارنة نسبة الرضا — '+allMonths[curMi].label;
+  }
+}
+
+function renderMonthly(){
+  buildMonthNav();
+  const m=allMonths[curMi]; if(!m) return;
+  const k=calcKPIs(m);
+  const prev=curMi>0?calcKPIs(allMonths[curMi-1]):null;
+  // Alert
+  const ab=document.getElementById('alert-b');
+  const ov=k?k.ov:null;
+  if(ov===null){ab.className='alert-b a';ab.innerHTML='<span>⚠</span><span><strong>'+m.label+':</strong> البيانات غير مكتملة — <strong>انتقلي لتاب "إدخال البيانات"</strong> ← اضغطي على الشهر ← أدخلي الأعمدة (م/جج/ج/مق/س) ← احفظي</span>';}
+  else if(ov>=0.90){ab.className='alert-b g';ab.innerHTML='<span>✅</span><span><strong>'+m.label+':</strong> أداء ممتاز — '+(ov*100).toFixed(1)+'%</span>';}
+  else if(ov>=0.85){ab.className='alert-b g';ab.innerHTML='<span>✅</span><span><strong>'+m.label+':</strong> أداء جيد — '+(ov*100).toFixed(1)+'%</span>';}
+  else{ab.className='alert-b r';ab.innerHTML='<span>🔴</span><span><strong>'+m.label+':</strong> يحتاج مراجعة — '+(ov*100).toFixed(1)+'%</span>';}
+  // 4 dept cards
+  document.getElementById('kgrid4-main').innerHTML=DEPTS.map(d=>{
+    const v=k?k[d.k==='k'?'kabd':d.k==='n'?'asab':d.k==='b'?'bata':'jeld']:null;
+    const pv=prev?prev[d.k==='k'?'kabd':d.k==='n'?'asab':d.k==='b'?'bata':'jeld']:null;
+    const s=v!==null?st(v,0.85,'h'):'x';
+    const diff=v!==null&&pv!==null?v-pv:null;
+    const tr=curMi===0||diff===null?'الشهر الأول':(diff>=0?'↑ ':'↓ ')+Math.abs(diff*100).toFixed(1)+'% عن السابق';
+    const tc=diff===null?'#6B92AA':diff>=0?'#34D399':'#FCA5A5';
+    return `<div class="kc ${s}"><div class="kc-l">${d.name}</div>
+      <div class="kc-v" style="color:${v!==null?sc(s):'#6B92AA'}">${v!==null?(v*100).toFixed(1)+'%':'—'}</div>
+      <div class="kc-m"><span class="kc-tgt">الهدف ≥85%</span>${v!==null?`<span class="badge ${sb(s)}">${sl(s)}</span>`:''}</div>
+      <div class="kc-tr" style="color:${tc}">${tr}</div></div>`;
+  }).join('');
+  // KPI cards row (overall + complaints + response)
+  const kpis=[
+    {l:'متوسط الرضا العام',v:k?k.ov:null,t:0.85,dir:'h',fmt:'p',inputHint:'بسط ومقام الأقسام'},
+    {l:'شكاوى / 100 مريض',v:k?k.c100:null,t:2,dir:'l',fmt:'n',inputHint:'عدد الشكاوى وإجمالي المرضى'},
+    {l:'NPS',v:k?k.nps:null,t:50,dir:'h',fmt:'nps',inputHint:'% مروّجون و% منتقدون'},
+    {l:'معدل حل الشكاوى ≤48h',v:k?k.res:null,t:0.90,dir:'h',fmt:'p',inputHint:'شكاوى محلولة ÷ إجمالي الشكاوى'},
+    {l:'وقت إغلاق الشكوى',v:k?k.cl:null,t:3,dir:'l',fmt:'d',inputHint:'مجموع أيام الإغلاق ÷ العدد'},
+    {l:'تطبيق المقترحات',v:k?k.sg:null,t:0.50,dir:'h',fmt:'p',inputHint:'مقترحات مطبّقة ÷ الإجمالي'},
+    {l:'تكرار الشكوى',v:k?k.rr:null,t:0.10,dir:'l',fmt:'p',inputHint:'شكاوى بنفس السبب ÷ الإجمالي'},
+    {l:'إعادة فتح الشكوى',v:k?k.ro:null,t:0.05,dir:'l',fmt:'p',inputHint:'شكاوى أُعيد فتحها ÷ المغلقة'},
+  ];
+  document.getElementById('kgrid4-kpis').innerHTML=kpis.map(c=>{
+    const s=c.v!==null?st(c.v,c.t,c.dir):'x';
+    const disp=c.v!==null?(c.fmt==='p'?(c.v*100).toFixed(1)+'%':c.fmt==='d'?c.v.toFixed(1)+' يوم':c.fmt==='nps'?(c.v>=0?'+':'')+Math.round(c.v)+'':c.v.toFixed(1)):'—';
+    const guideMsg=c.v===null?`<div style="font-size:8px;color:#FDE68A;margin-top:3px">📝 أدخل ${c.inputHint||'البيانات'} في تاب الإدخال</div>`:'';
+    return `<div class="kc ${s}"><div class="kc-l">${c.l}</div>
+      <div class="kc-v" style="color:${sc(s)}">${disp}</div>
+      <div class="kc-m"><span class="kc-tgt">${c.dir==='h'?'الهدف ≥':'الهدف ≤'}${c.fmt==='p'?(c.t*100)+'%':c.t}</span>${c.v!==null?`<span class="badge ${sb(s)}">${sl(s)}</span>`:''}</div>${guideMsg}</div>`;
+  }).join('');
+  // Dept detail panels
+  document.getElementById('dept-panels').innerHTML=DEPTS.map(d=>{
+    const vKey=d.k==='k'?'kabd':d.k==='n'?'asab':d.k==='b'?'bata':'jeld';
+    const v=k?k[vKey]:null;
+    const s=v!==null?st(v,0.85,'h'):'x';
+    // Get dims for this month
+    const dims=m.dims&&m.dims[d.k]?m.dims[d.k]:null;
+    const dimsHtml=dims?dims.map((dim,i)=>{
+      const dv=dim.v||0;
+      const ds=dv>=85?'#34D399':dv>=75?'#FCD34D':'#FCA5A5';
+      return `<div class="dim-row">
+        <div class="dim-label">${DIMS[i]}</div>
+        <div class="dim-bar-wrap"><div class="dim-bar" style="width:${dv}%;background:${ds}"></div></div>
+        <div class="dim-val" style="color:${ds}">${dv.toFixed(0)}%</div>
+      </div>`;
+    }).join(''):'<div style="font-size:10px;color:var(--mut);padding:8px">أدخل البيانات من تاب الإدخال</div>';
+    return `<div class="dept-panel">
+      <div class="dp-hdr"><span class="dp-name" style="color:${d.color}">${d.name}</span><span class="dp-pct" style="color:${sc(s)}">${v!==null?(v*100).toFixed(1)+'%':'—'}</span></div>
+      <div class="dp-dims">${dimsHtml}</div>
+    </div>`;
+  }).join('');
+  updateTrend();
+  updateBar(m,k);
+  updateMiniCharts();
+}
+
+function updateTrend(){
+  const lbls=allMonths.map(m=>m.label.split(' ')[0].substring(0,4)+' '+m.label.split(' ')[1].substring(2));
+  const pr=allMonths.map((_,i)=>i===curMi?7:3);
+  const datasets=DEPTS.map(d=>{
+    const vKey=d.k==='k'?'kabd':d.k==='n'?'asab':d.k==='b'?'bata':'jeld';
+    return {type:'line',label:d.name,data:allMonths.map(m=>{const k=calcKPIs(m);return k&&k[vKey]!==null?k[vKey]*100:null;}),
+      borderColor:d.color,backgroundColor:d.color+'22',tension:0.4,pointRadius:pr,
+      pointBackgroundColor:allMonths.map((_,i)=>i===curMi?'#fff':d.color),borderWidth:2,spanGaps:true};
+  });
+  datasets.push({type:'line',label:'الهدف',data:allMonths.map(()=>85),borderColor:'rgba(255,255,255,.2)',borderDash:[4,3],pointRadius:0,borderWidth:1.5,fill:false});
+  if(!trendCh){
+    trendCh=new Chart(document.getElementById('trendC'),{data:{labels:lbls,datasets},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#172B40',borderColor:'#1E3A52',borderWidth:1,titleColor:'#E8F4FD',bodyColor:'#6B92AA',padding:8,
+          callbacks:{label:c=>` ${c.dataset.label}: ${c.raw!==null?c.raw.toFixed(1)+'%':'—'}`}}},
+        scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#6B92AA',font:{size:10,family:'Cairo'},maxTicksLimit:10}},
+          y:{min:0,max:105,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#6B92AA',font:{size:10},callback:v=>v+'%'}}}}});
+  } else {
+    trendCh.data.labels=lbls;
+    trendCh.data.datasets=datasets;
+    trendCh.update();
+  }
+}
+
+function updateBar(m,k){
+  const vals=DEPTS.map(d=>{const vKey=d.k==='k'?'kabd':d.k==='n'?'asab':d.k==='b'?'bata':'jeld';return k&&k[vKey]!==null?+(k[vKey]*100).toFixed(1):null;});
+  const colors=vals.map((v,i)=>v!==null?DEPTS[i].color+'cc':'#1E3A52');
+  if(!barCh){
+    barCh=new Chart(document.getElementById('barC'),{type:'bar',
+      data:{labels:DEPTS.map(d=>d.name.replace('قسم ','')),datasets:[
+        {data:vals,backgroundColor:colors,borderRadius:5,borderSkipped:false},
+        {type:'line',data:[85,85,85,85],borderColor:'rgba(255,255,255,.25)',borderDash:[4,3],pointRadius:0,borderWidth:1.5}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+        tooltip:{backgroundColor:'#172B40',borderColor:'#1E3A52',borderWidth:1,titleColor:'#E8F4FD',bodyColor:'#6B92AA'}},
+        scales:{x:{grid:{display:false},ticks:{color:'#6B92AA',font:{size:10,family:'Cairo'}}},
+          y:{min:0,max:105,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#6B92AA',font:{size:10},callback:v=>v+'%'}}}}});
+  } else {
+    barCh.data.datasets[0].data=vals;
+    barCh.data.datasets[0].backgroundColor=colors;
+    barCh.update();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// AGGREGATED
+// ═══════════════════════════════════════════════════════════
+function buildAggPeriods(){
+  const ps=[{k:'all',l:'الكل'},{k:'H1',l:'H1'},{k:'H2',l:'H2'},{k:'Q1',l:'Q1'},{k:'Q2',l:'Q2'},{k:'Q3',l:'Q3'},{k:'Q4',l:'Q4'}];
+  let btnHtml='';
+  ps.forEach(p=>{
+    const cnt=p.k==='all'?allMonths.length:(STD_Q[p.k]?allMonths.filter(m=>STD_Q[p.k].includes(m.month)).length:0);
+    const tip=(p.k==='all'?'كل الفترة':p.k+': '+(p.k==='H1'?'يناير-يونيو':p.k==='H2'?'يوليو-ديسمبر':p.k==='Q1'?'يناير-مارس':p.k==='Q2'?'أبريل-يونيو':p.k==='Q3'?'يوليو-سبتمبر':'أكتوبر-ديسمبر'))+(cnt>0?' ('+cnt+')':' — لا بيانات');
+    btnHtml+='<button class="pb'+(curAgg===p.k?' on':'')+(cnt===0?' style="opacity:.4"':'')+'" data-pkey="'+p.k+'" title="'+tip+'">'+p.l+(cnt>0?' ('+cnt+')':'')+'</button>';
+  });
+  document.getElementById('pbrow').innerHTML=btnHtml;
+  document.querySelectorAll('#pbrow button').forEach(btn=>{
+    btn.addEventListener('click',()=>setAgg(btn.getAttribute('data-pkey')));
+  });
+  // Year rows
+  const years=[...new Set(allMonths.map(m=>m.year))].sort();
+  let yrHtml='';
+  years.forEach(yr=>{
+    const yMonths=allMonths.filter(m=>m.year===yr);
+    const allOn=yMonths.every(m=>selMoKeys.includes(m.key));
+    yrHtml+='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 10px;background:rgba(0,0,0,.15);border-radius:7px;border-right:2px solid var(--blu)">';
+    yrHtml+='<span style="font-size:11px;font-weight:700;color:var(--blu);min-width:40px">'+yr+'</span>';
+    yrHtml+='<button class="pb'+(allOn?' on':'')+('" data-ykey="'+yr+'">كل '+yr+'</button>');
+    yMonths.forEach(m=>{
+      const chk=selMoKeys.includes(m.key);
+      const kpis=calcKPIs(m);
+      yrHtml+='<button class="pb'+(chk?' on':'')+(kpis&&kpis.ov!==null?'':' style="opacity:.5"')+'" data-mkey="'+m.key+'">'+m.label.split(' ')[0].substring(0,4)+'</button>';
+    });
+    yrHtml+='</div>';
+  });
+  document.getElementById('yr-rows').innerHTML=yrHtml;
+  document.querySelectorAll('#yr-rows button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const yk=btn.getAttribute('data-ykey');
+      const mk=btn.getAttribute('data-mkey');
+      if(yk){
+        const yks=allMonths.filter(m=>String(m.year)===yk).map(m=>m.key);
+        const allOn2=yks.every(k=>selMoKeys.includes(k));
+        if(allOn2) yks.forEach(k=>{const i=selMoKeys.indexOf(k);if(i>-1)selMoKeys.splice(i,1);});
+        else yks.forEach(k=>{if(!selMoKeys.includes(k))selMoKeys.push(k);});
+        curAgg='custom';
+      } else if(mk){
+        const i=selMoKeys.indexOf(mk);
+        if(i>-1) selMoKeys.splice(i,1); else selMoKeys.push(mk);
+        curAgg='custom';
+      }
+      renderAgg();
+    });
+  });
+  // Checkboxes
+  let ckHtml='';
+  allMonths.forEach(m=>{
+    const chk=selMoKeys.includes(m.key);
+    ckHtml+='<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;padding:5px 10px;background:rgba(0,0,0,.2);border-radius:6px;border:1px solid '+(chk?'var(--blu)':'var(--brd)')+';font-size:11px;white-space:nowrap">'
+      +'<input type="checkbox" data-mkey="'+m.key+'" '+(chk?'checked':'')+' style="accent-color:var(--blu);cursor:pointer">'
+      +'<span>'+m.label+'</span></label>';
+  });
+  document.getElementById('mo-checks').innerHTML=ckHtml;
+  document.querySelectorAll('#mo-checks input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change',()=>toggleMo(cb.getAttribute('data-mkey')));
+  });
+}
+
+function setAgg(p){
+  curAgg=p;
+  selMoKeys=p==='all'?allMonths.map(m=>m.key):(STD_Q[p]?allMonths.filter(m=>STD_Q[p].includes(m.month)).map(m=>m.key):[]);
+  renderAgg();
+}
+function toggleMo(key){curAgg='custom';const i=selMoKeys.indexOf(key);if(i>-1)selMoKeys.splice(i,1);else selMoKeys.push(key);renderAgg();}
+function selAllMo(all){curAgg=all?'all':'custom';selMoKeys=all?allMonths.map(m=>m.key):[];renderAgg();}
+function getAggMonths(){return allMonths.filter(m=>selMoKeys.includes(m.key));}
+
+function renderAgg(){
+  buildAggPeriods();
+  const months=getAggMonths().filter(m=>{const k=calcKPIs(m);return k&&k.ov!==null;});
+  if(!months.length){
+    document.getElementById('pinfo').textContent=selMoKeys.length===0?'اختر أشهراً من الأزرار أعلاه':'الأشهر المختارة لا تحتوي بيانات بعد';
+    document.getElementById('ag4').innerHTML='';
+    return;
+  }
+  const info=months.length===1?months[0].label:months[0].label+' — '+months[months.length-1].label+' ('+months.length+' أشهر)';
+  document.getElementById('pinfo').textContent=info+' [ '+months.map(m=>m.label).join(' ، ')+' ]';
+  document.getElementById('tbl-lbl').textContent=info;
+  const kpis=months.map(m=>calcKPIs(m));
+  const ovA=avg(kpis.map(k=>k.ov));
+  const totC=months.reduce((s,m)=>s+(m.cf||0)+(m.ca||0)+(m.cd||0)+(m.cn||0),0);
+  const totP=months.reduce((s,m)=>s+(m.tp||0),0);
+  const c100A=totP>0?totC/totP*100:null;
+  const cards=[
+    {l:'متوسط الرضا العام',v:ovA,t:0.85,dir:'h',fmt:'p'},
+    ...DEPTS.map(d=>({l:d.name,v:avg(kpis.map(k=>k[d.k==='k'?'kabd':d.k==='n'?'asab':d.k==='b'?'bata':'jeld'])),t:0.85,dir:'h',fmt:'p'})),
+    {l:'إجمالي الشكاوى',v:totC,t:null,isCount:true,sub:months.length+' أشهر'},
+    {l:'شكاوى / 100 مريض',v:c100A,t:2,dir:'l',fmt:'n'},
+    {l:'معدل حل الشكاوى',v:avg(kpis.map(k=>k.res)),t:0.90,dir:'h',fmt:'p'},
+    {l:'وقت إغلاق الشكوى',v:avg(kpis.map(k=>k.cl)),t:3,dir:'l',fmt:'d'},
+  ];
+  document.getElementById('ag4').innerHTML=cards.map(c=>{
+    const s=c.t&&c.v!==null?st(c.v,c.t,c.dir):'a';
+    const disp=c.isCount?c.v:(c.fmt==='p'?fp(c.v):c.fmt==='d'?fn(c.v,'يوم'):fn(c.v));
+    return `<div class="agc ${s}"><div class="ag-l">${c.l}</div><div class="ag-v" style="color:${c.t&&c.v!==null?sc(s):'#FCD34D'};margin:5px 0">${disp}</div>
+      <div class="ag-m">${c.t?`<span style="font-size:9px;color:var(--mut)">${c.dir==='h'?'≥':'≤'}${c.fmt==='p'?(c.t*100)+'%':c.t}</span>`:'<span></span>'}${c.t&&c.v!==null?`<span class="badge ${sb(s)}">${sl(s)}</span>`:`<span style="font-size:9px;color:var(--mut)">${c.sub||''}</span>`}</div></div>`;
+  }).join('');
+  // Charts
+  const dA=DEPTS.map(d=>+(avg(kpis.map(k=>k[d.k==='k'?'kabd':d.k==='n'?'asab':d.k==='b'?'bata':'jeld']))||0)*100).map(v=>+v.toFixed(1));
+  if(!aggBarC){
+    aggBarC=new Chart(document.getElementById('aggBarC'),{type:'bar',data:{labels:DEPTS.map(d=>d.name.replace('قسم ','')),datasets:[
+      {data:dA,backgroundColor:DEPTS.map(d=>d.color),borderRadius:5,borderSkipped:false},
+      {type:'line',data:[85,85,85,85],borderColor:'rgba(255,255,255,.25)',borderDash:[4,3],pointRadius:0,borderWidth:1.5}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false},ticks:{color:'#6B92AA',font:{size:11,family:'Cairo'}}},y:{min:0,max:105,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#6B92AA',font:{size:10},callback:v=>v+'%'}}}}});
+  } else {aggBarC.data.datasets[0].data=dA;aggBarC.update();}
+  const allS=KMETA.map(km=>{const vs=kpis.map(k=>k[km.k]).filter(v=>v!==null);const a=vs.length?vs.reduce((x,y)=>x+y)/vs.length:null;return a!==null?st(a,km.t,km.dir):'x';});
+  const gC=allS.filter(s=>s==='g').length,aC=allS.filter(s=>s==='a').length,rC=allS.filter(s=>s==='r').length;
+  document.getElementById('donut-l').innerHTML=[{l:'على الهدف',v:gC,c:'#10B981'},{l:'مراقبة',v:aC,c:'#F59E0B'},{l:'تنبيه',v:rC,c:'#EF4444'}].map(x=>`<span style="display:flex;align-items:center;gap:4px;color:var(--mut)"><span style="width:8px;height:8px;border-radius:2px;background:${x.c};display:inline-block"></span>${x.l} (${x.v})</span>`).join('');
+  if(!aggDnC){aggDnC=new Chart(document.getElementById('aggDnC'),{type:'doughnut',data:{labels:['على الهدف','مراقبة','تنبيه'],datasets:[{data:[gC,aC,rC],backgroundColor:['#10B981','#F59E0B','#EF4444'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});}
+  else{aggDnC.data.datasets[0].data=[gC,aC,rC];aggDnC.update();}
+  // Table
+  let tHtml=`<thead><tr><th>المؤشر</th><th>الهدف</th>${months.map(m=>`<th>${m.label.split(' ')[0]+'<br>'+m.label.split(' ')[1]}</th>`).join('')}<th>المتوسط</th><th>الحالة</th></tr></thead><tbody>`;
+  KMETA.forEach(km=>{
+    const vals=kpis.map(k=>k[km.k]);
+    const a=avg(vals);
+    const s=a!==null?st(a,km.t,km.dir):'x';
+    tHtml+=`<tr><td style="font-size:11px;font-weight:600">${km.l}</td><td class="tv" style="font-size:10px;color:var(--mut)">${km.fmt==='p'?(km.t*100)+'%':km.t}</td>`;
+    vals.forEach(v=>{const s2=st(v,km.t,km.dir);tHtml+=`<td class="tv" style="color:${sc(s2)};background:${s2==='g'?'rgba(16,185,129,.06)':s2==='a'?'rgba(245,158,11,.06)':'rgba(239,68,68,.06)'}">${fv(km,v)}</td>`;});
+    tHtml+=`<td class="tv" style="color:${sc(s)};font-size:13px">${fv(km,a)}</td><td><span class="badge ${sb(s)}">${sl(s)}</span></td></tr>`;
+  });
+  document.getElementById('agg-tbl').innerHTML=tHtml+'</tbody>';
+}
+
+// ═══════════════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════════════
+function buildResPeriods(){
+  const years=[...new Set(allMonths.map(m=>m.year))].sort();
+  let h=`<button class="pb${curResPeriod==='all'?' on':''}" data-rp="all">الكل</button>`;
+  years.forEach(y=>{
+    h+=`<button class="pb${curResPeriod===String(y)?' on':''}" data-rp="${y}">${y}</button>`;
+    for(let q=1;q<=4;q++){const k=y+'Q'+q;h+=`<button class="pb${curResPeriod===k?' on':''}" data-rp="${k}">Q${q} ${y}</button>`;}
+  });
+  document.getElementById('res-periods').innerHTML=h;
+  document.querySelectorAll('#res-periods button').forEach(btn=>{
+    btn.addEventListener('click',()=>{curResPeriod=btn.getAttribute('data-rp');renderRes();});
+  });
+}
+function getResMonths(){
+  if(curResPeriod==='all') return allMonths;
+  const qm=curResPeriod.match(/^(\d{4})Q(\d)$/);
+  if(qm){const qmap={1:[1,2,3],2:[4,5,6],3:[7,8,9],4:[10,11,12]};return allMonths.filter(m=>String(m.year)===qm[1]&&qmap[parseInt(qm[2])].includes(m.month));}
+  return allMonths.filter(m=>String(m.year)===curResPeriod);
+}
+function renderRes(){
+  buildResPeriods();
+  const filtered=getResMonths().filter(m=>{const k=calcKPIs(m);return k&&k.ov!==null;});
+  if(!filtered.length){document.getElementById('sg').innerHTML='';document.getElementById('res-tbl').innerHTML='';return;}
+  const kpis=filtered.map(m=>calcKPIs(m));
+  const ovA=avg(kpis.map(k=>k.ov));
+  const totC=filtered.reduce((s,m)=>s+(m.cf||0)+(m.ca||0)+(m.cd||0)+(m.cn||0),0);
+  const npsA=null; // not tracked in this dashboard
+  const best=filtered.reduce((b,x)=>(calcKPIs(x).ov||0)>(calcKPIs(b).ov||0)?x:b,filtered[0]);
+  const ovS=st(ovA,0.85,'h');
+  document.getElementById('sg').innerHTML=`
+    <div class="sc ${ovS==='g'?'g':ovS==='a'?'a':'r'}"><div class="sl">متوسط الرضا العام</div><div class="sv" style="color:${sc(ovS)}">${fp(ovA)}</div><div style="font-size:9px;color:var(--mut);margin-top:3px">${filtered.length} أشهر</div></div>
+    <div class="sc ${st(avg(kpis.map(k=>k.kabd)),0.85,'h')==='g'?'g':'a'}"><div class="sl">أفضل قسم</div><div class="sv" style="color:#34D399;font-size:14px">${DEPTS.map(d=>{const vKey=d.k==='k'?'kabd':d.k==='n'?'asab':d.k==='b'?'bata':'jeld';return{n:d.name,v:avg(kpis.map(k=>k[vKey]))};}).sort((a,b)=>(b.v||0)-(a.v||0))[0]?.n.replace('قسم ','')}</div></div>
+    <div class="sc g"><div class="sl">أفضل شهر</div><div class="sv" style="color:#34D399;font-size:14px">${best.label}</div><div style="font-size:9px;color:var(--mut);margin-top:3px">${fp(calcKPIs(best).ov)}</div></div>
+    <div class="sc r"><div class="sl">إجمالي الشكاوى</div><div class="sv" style="color:#FCA5A5">${totC}</div><div style="font-size:9px;color:var(--mut);margin-top:3px">في ${filtered.length} أشهر</div></div>`;
+  let thead=`<thead><tr><th>المؤشر</th><th>الهدف</th>${filtered.map(m=>`<th>${m.label}</th>`).join('')}${filtered.length>1?'<th>المتوسط</th>':''}</tr></thead>`;
+  let tbody='<tbody>';
+  KMETA.forEach(km=>{
+    const vals=kpis.map(k=>k[km.k]);
+    tbody+=`<tr><td style="font-weight:600;font-size:11px">${km.l}</td><td class="tv" style="font-size:10px;color:var(--mut)">${km.fmt==='p'?(km.t*100)+'%':km.t}</td>`;
+    vals.forEach(v=>{const s=st(v,km.t,km.dir);tbody+=`<td class="tv" style="color:${sc(s)};background:${s==='g'?'rgba(16,185,129,.06)':s==='a'?'rgba(245,158,11,.06)':'rgba(239,68,68,.06)'}">${fv(km,v)}</td>`;});
+    if(filtered.length>1){const a=avg(vals);const s=st(a,km.t,km.dir);tbody+=`<td class="tv" style="color:${sc(s)};font-size:13px;font-weight:700">${fv(km,a)}</td>`;}
+    tbody+='</tr>';
+  });
+  document.getElementById('res-tbl').innerHTML=thead+tbody+'</tbody>';
+}
+
+// ═══════════════════════════════════════════════════════════
+// COMPARISON
+// ═══════════════════════════════════════════════════════════
+function initCmp(){
+  const years=[...new Set(allMonths.map(m=>m.year))].sort();
+  function buildOpts(selKey){
+    let opts='';
+    years.forEach(yr=>{
+      opts+=`<optgroup label="سنة ${yr}">`;
+      allMonths.filter(m=>m.year===yr).forEach(m=>{
+        const kk=calcKPIs(m),hd=kk&&kk.ov!==null;
+        opts+=`<option value="${m.key}"${m.key===selKey?' selected':''}${hd?'':' style="color:#6B92AA"'}>${m.label}${hd?'':' (بدون بيانات)'}</option>`;
+      });
+      opts+=`</optgroup>`;
+    });
+    return opts;
+  }
+  const withData=allMonths.filter(m=>{const k=calcKPIs(m);return k&&k.ov!==null;});
+  const defA=withData.length>=2?withData[withData.length-2].key:(withData.length?withData[0].key:'');
+  const defB=withData.length>=1?withData[withData.length-1].key:'';
+  document.getElementById('cmp-a').innerHTML=buildOpts(defA);
+  document.getElementById('cmp-b').innerHTML=buildOpts(defB);
+  renderCmp();
+}
+function renderCmp(){
+  const ea=document.getElementById('cmp-a'),eb=document.getElementById('cmp-b');
+  if(!ea||!eb) return;
+  const mA=allMonths.find(m=>m.key===ea.value),mB=allMonths.find(m=>m.key===eb.value);
+  if(!mA||!mB) return;
+  const kA=calcKPIs(mA),kB=calcKPIs(mB);
+  if(!kA||!kB) return;
+  const dov=kA.ov!==null&&kB.ov!==null?(kB.ov-kA.ov)*100:null;
+  if(dov!==null){
+    const cls=dov>=0?'g':'r';
+    document.getElementById('cmp-alert').innerHTML=`<div class="alert-b ${cls}"><span>${dov>=0?'📈':'📉'}</span><span><strong>${mA.label} &#8594; ${mB.label}:</strong> الرضا العام ${dov>=0?'&#8593;':'&#8595;'} ${Math.abs(dov).toFixed(1)} نقطة (${(kA.ov*100).toFixed(1)}% &#8594; ${(kB.ov*100).toFixed(1)}%)</span></div>`;
+  }
+  // 4 dept cards
+  const deptKeys=[{l:'قسم الكبد',kk:'kabd',c:'#0EA5E9'},{l:'قسم الأعصاب',kk:'asab',c:'#10B981'},{l:'قسم الباطنة',kk:'bata',c:'#A78BFA'},{l:'قسم الجلدية',kk:'jeld',c:'#F59E0B'}];
+  document.getElementById('cmp-cards').innerHTML=deptKeys.map(d=>{
+    const vA=kA[d.kk],vB=kB[d.kk];
+    const diff=vA!==null&&vB!==null?vB-vA:null;
+    const chg=diff!==null?(diff>=0?'&#8593; ':'&#8595; ')+Math.abs(diff*100).toFixed(1)+'%':'—';
+    const cc=diff===null?'#6B92AA':diff>=0?'#34D399':'#FCA5A5';
+    const sA=st(vA,0.85,'h'),sB=st(vB,0.85,'h');
+    return `<div class="kc ${sB}" style="cursor:default"><div class="kc-l" style="color:${d.c}">${d.l}</div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;margin:6px 0;align-items:center">
+        <div style="text-align:center"><div style="font-size:9px;color:var(--mut)">${mA.label.split(' ')[0]}</div><div style="font-size:16px;font-weight:700;color:${sc(sA)}">${vA!==null?fp(vA):'—'}</div></div>
+        <div style="font-size:13px;font-weight:700;color:${cc};text-align:center">${chg}</div>
+        <div style="text-align:center"><div style="font-size:9px;color:var(--mut)">${mB.label.split(' ')[0]}</div><div style="font-size:16px;font-weight:700;color:${sc(sB)}">${vB!==null?fp(vB):'—'}</div></div>
+      </div>
+      <div class="kc-m"><span class="kc-tgt">&#8805;85%</span><span class="badge ${sb(sB)}">${sl(sB)}</span></div></div>`;
+  }).join('');
+  // Table
+  let tHtml=`<thead><tr><th>المؤشر</th><th>الهدف</th><th style="color:#0EA5E9">${mA.label}</th><th style="color:#10B981">${mB.label}</th><th>&#916;</th><th>&#8597;</th></tr></thead><tbody>`;
+  KMETA.forEach(km=>{
+    const vA=kA[km.k],vB=kB[km.k];
+    if(vA===null&&vB===null) return;
+    const dd=vA!==null&&vB!==null?vB-vA:null;
+    const better=dd===null?null:(km.dir==='h'?dd>=0:dd<=0);
+    const cc=better===null?'#6B92AA':better?'#34D399':'#FCA5A5';
+    const arrow=dd===null?'—':dd===0?'━':(dd>0?'&#8593;':'&#8595;');
+    const sA=st(vA,km.t,km.dir),sB=st(vB,km.t,km.dir);
+    tHtml+=`<tr><td style="font-size:11px;font-weight:600">${km.l}</td><td class="tv" style="font-size:10px;color:var(--mut)">${km.fmt==='p'?(km.t*100)+'%':km.t}</td><td class="tv" style="color:${sc(sA)}">${fv(km,vA)}</td><td class="tv" style="color:${sc(sB)}">${fv(km,vB)}</td><td class="tv" style="color:${cc}">${dd!==null?(km.fmt==='p'?Math.abs(dd*100).toFixed(1)+'%':Math.abs(dd).toFixed(1)):'—'}</td><td class="tv" style="font-size:16px;color:${cc}">${arrow}</td></tr>`;
+  });
+  document.getElementById('cmp-tbl').innerHTML=tHtml+'</tbody>';
+  // Radar
+  const rKeys=['kabd','asab','bata','jeld','res','c100'];
+  const rLabels=['الكبد','الأعصاب','الباطنة','الجلدية','حل الشكاوى','شكاوى/100 (عكسي)'];
+  const toR=(k,v)=>{if(v===null)return 0;const km=KMETA.find(x=>x.k===k);if(!km)return 0;if(km.fmt==='p')return Math.min(100,v*100);if(km.dir==='l')return Math.max(0,100-Math.min(100,v/km.t*100));return Math.min(100,v/km.t*100);};
+  const rA=rKeys.map(k=>toR(k,kA[k])),rB=rKeys.map(k=>toR(k,kB[k]));
+  if(!cmpR){
+    cmpR=new Chart(document.getElementById('cmp-radar'),{type:'radar',data:{labels:rLabels,datasets:[
+      {label:mA.label,data:rA,borderColor:'#0EA5E9',backgroundColor:'rgba(14,165,233,.15)',borderWidth:2},
+      {label:mB.label,data:rB,borderColor:'#10B981',backgroundColor:'rgba(16,185,129,.15)',borderWidth:2}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{color:'#6B92AA',font:{size:10}}}},
+      scales:{r:{min:0,max:100,ticks:{stepSize:25,color:'#6B92AA',backdropColor:'transparent',font:{size:9}},grid:{color:'rgba(255,255,255,.1)'},pointLabels:{color:'#E8F4FD',font:{size:11}},angleLines:{color:'rgba(255,255,255,.1)'}}}}});
+  } else {cmpR.data.datasets[0].label=mA.label;cmpR.data.datasets[0].data=rA;cmpR.data.datasets[1].label=mB.label;cmpR.data.datasets[1].data=rB;cmpR.update();}
+  // Gaps
+  const gaps=KMETA.map(km=>{const vA=kA[km.k],vB=kB[km.k];if(vA===null||vB===null)return null;const dd=vB-vA;return{l:km.l,dd,better:(km.dir==='h'?dd>=0:dd<=0),km};}).filter(Boolean).sort((a,b)=>Math.abs(b.dd)-Math.abs(a.dd));
+  const maxD=gaps.length?Math.max(...gaps.map(g=>Math.abs(g.dd))):1;
+  document.getElementById('cmp-gaps').innerHTML=gaps.slice(0,8).map(g=>{
+    const bw=maxD>0?Math.abs(g.dd)/maxD*100:0,c=g.better?'#34D399':'#FCA5A5';
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px"><span style="font-size:11px;min-width:145px">${g.l}</span><div style="flex:1;background:rgba(255,255,255,.06);border-radius:3px;height:6px;overflow:hidden"><div style="width:${bw}%;height:100%;border-radius:3px;background:${c}"></div></div><span style="font-size:11px;color:${c};font-family:DM Mono,monospace;min-width:60px;text-align:right">${g.dd>=0?'&#8593; ':'&#8595; '}${fv(g.km,Math.abs(g.dd))}</span><span style="font-size:9px;padding:2px 6px;border-radius:4px;background:${g.better?'rgba(16,185,129,.15)':'rgba(239,68,68,.15)'};color:${c}">${g.better?'تحسّن':'تراجع'}</span></div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════════
+function expPDF(tabId,tabName){
+  const statusEl=document.getElementById('pdf-status');
+  if(statusEl) statusEl.textContent='⏳ جاري تحضير '+tabName+'...';
+  const allTabs=['entry','monthly','aggregated','results','compare','export'];
+  const prev=allTabs.map(t=>{const el=document.getElementById('tab-'+t);return el?el.style.display:'none';});
+  allTabs.forEach(t=>{const el=document.getElementById('tab-'+t);if(el)el.style.display=t===tabId?'block':'none';});
+  if(tabId==='monthly') renderMonthly();
+  if(tabId==='aggregated'){if(!selMoKeys.length)selMoKeys=allMonths.map(m=>m.key);renderAgg();}
+  if(tabId==='results') renderRes();
+  if(tabId==='compare') renderCmp();
+  const mon=allMonths[curMi]?allMonths[curMi].label:'';
+  const opt={margin:[8,6],filename:'باطنة_'+tabName.replace(/ /g,'_')+(mon?'_'+mon:'')+'.pdf',image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,useCORS:true,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}};
+  setTimeout(()=>{
+    html2pdf().set(opt).from(document.getElementById('tab-'+tabId)).save().then(()=>{
+      allTabs.forEach((t,i)=>{const el=document.getElementById('tab-'+t);if(el)el.style.display=prev[i];});
+      if(statusEl)statusEl.textContent='✓ تم تصدير '+tabName;
+      setTimeout(()=>{if(statusEl)statusEl.textContent='';},3000);
+      toast('✓ تم تصدير '+tabName+' كـ PDF');
+    });
+  },400);
+}
+function expCSV(){
+  const rows=[['المؤشر','الهدف',...allMonths.map(m=>m.label)]];
+  const kpis=allMonths.map(m=>calcKPIs(m));
+  KMETA.forEach(km=>{const row=[km.l,km.fmt==='p'?(km.t*100)+'%':km.t];kpis.forEach(k=>{row.push(k?fv(km,k[km.k]):'—');});rows.push(row);});
+  const blob=new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='باطنة_kpi_report.csv';a.click();
+  toast('✓ تم التصدير CSV');
+}
+function expJSON(){
+  const blob=new Blob([JSON.stringify(allMonths,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='باطنة_kpi_backup.json';a.click();
+  toast('✓ تم حفظ النسخة الاحتياطية');
+}
+function loadJSON(inp){
+  const file=inp.files[0];if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const parsed=JSON.parse(e.target.result);
+      if(!Array.isArray(parsed)) throw new Error('صيغة غير صحيحة');
+      allMonths=parsed; loadData();
+      selMoKeys=allMonths.map(m=>m.key);
+      if(trendCh){trendCh.destroy();trendCh=null;}
+      if(barCh){barCh.destroy();barCh=null;}
+      if(aggBarC){aggBarC.destroy();aggBarC=null;}
+      if(aggDnC){aggDnC.destroy();aggDnC=null;}
+      if(cmpR){cmpR.destroy();cmpR=null;}
+      curMi=Math.max(0,allMonths.length-1);
+      curKey=null;
+      document.getElementById('kform').classList.remove('on');
+      renderChips();
+      goTab('monthly',document.querySelectorAll('.tb')[1]);
+      toast('✓ تم الاستيراد — '+allMonths.length+' أشهر');
+      inp.value='';
+    }catch(err){toast('خطأ: '+err.message);}
+  };
+  reader.readAsText(file);
+}
+
+
+// ═══════════════════════════════════════════════════════════
+// DEPARTMENT COMPARISON TAB
+// ═══════════════════════════════════════════════════════════
+let dcMi=0, dcRadar=null, dcBar=null;
+
+// Derived KPI definitions from survey dimensions
+const DERIVED_KPIS=[
+  {id:'nursing',  label:'رضا التمريض',      icon:'👩‍⚕️', dimIdx:2, target:90, desc:'البعد 3: معاملة ومهارة فريق التمريض'},
+  {id:'physician',label:'رضا الطبيب',        icon:'👨‍⚕️', dimIdx:3, target:90, desc:'البعد 4: كفاءة الطبيب الاستشاري'},
+  {id:'environ',  label:'بيئة العلاج',       icon:'🏠',   dimIdxs:[4,5], target:85, desc:'البعد 5+6: صيانة الغرفة + نظافتها'},
+  {id:'food',     label:'جودة التغذية',      icon:'🍽️',  dimIdx:6, target:80, desc:'البعد 7: جودة الطعام'},
+  {id:'admission',label:'سهولة الدخول',      icon:'📋',   dimIdxs:[0,1], target:90, desc:'البعد 1+2: الإجراءات + الانتظار'},
+];
+
+// Suggestion rules engine
+const SUGGESTION_RULES=[
+  {
+    id:'low_food', check:(scores)=>scores.food!==null&&scores.food<80,
+    urgency:'urgent', title:'تدخل عاجل — جودة الطعام',
+    gen:(scores,m)=>`<strong>جودة الطعام = ${scores.food.toFixed(1)}%</strong> أقل من الهدف 80%.<br>
+    المقترح: <strong>1)</strong> مراجعة قائمة الطعام مع قسم التغذية فوراً.<br>
+    <strong>2)</strong> إجراء زيارة ميدانية لمطبخ المستشفى هذا الأسبوع.<br>
+    <strong>3)</strong> استطلاع رأي سريع مع المرضى عن الوجبة الأكثر رفضاً.<br>
+    <span class="sug-tag tag-urgent">JCI FMS.4</span><span class="sug-tag tag-urgent">أولوية قصوى</span>`
+  },
+  {
+    id:'low_nursing', check:(scores)=>scores.nursing!==null&&scores.nursing<85,
+    urgency:'urgent', title:'تطوير مهارات التمريض',
+    gen:(scores,m)=>`<strong>رضا التمريض = ${scores.nursing.toFixed(1)}%</strong> أقل من الهدف 90%.<br>
+    المقترح: <strong>1)</strong> برنامج تدريبي لمهارات التواصل مع المريض.<br>
+    <strong>2)</strong> مراجعة بروتوكول الاستجابة لنداء المريض (call response time).<br>
+    <strong>3)</strong> تقييم أداء الفريق التمريضي في الأقسام المتأثرة.<br>
+    <span class="sug-tag tag-urgent">NDNQI</span><span class="sug-tag tag-warn">تدريب فوري</span>`
+  },
+  {
+    id:'dept_gap', check:(scores,gap)=>gap!==null&&gap>15,
+    urgency:'urgent', title:'فجوة كبيرة بين الأقسام',
+    gen:(scores,m,gap,best,worst)=>`<strong>فجوة ${gap.toFixed(1)}%</strong> بين أفضل قسم (${best}) وأدناه (${worst}).<br>
+    المقترح: <strong>1)</strong> نقل الممارسات الجيدة من ${best} إلى ${worst} (Benchmarking).<br>
+    <strong>2)</strong> زيارة تفتيشية للقسم المتأخر وتحليل سبب التأخر.<br>
+    <strong>3)</strong> خطة تحسين 30 يوم مع أهداف أسبوعية للقسم المتأثر.<br>
+    <span class="sug-tag tag-urgent">GAHAR STD.2</span>`
+  },
+  {
+    id:'good_nursing', check:(scores)=>scores.nursing!==null&&scores.nursing>=90,
+    urgency:'ok', title:'✅ أداء تمريض ممتاز',
+    gen:(scores)=>`<strong>رضا التمريض = ${scores.nursing.toFixed(1)}%</strong> يتجاوز الهدف 90%.<br>
+    المقترح: <strong>1)</strong> توثيق الممارسات الجيدة للفريق التمريضي كـ Best Practice.<br>
+    <strong>2)</strong> تكريم الفريق في اجتماع الجودة الشهري.<br>
+    <span class="sug-tag tag-ok">نموذج يُحتذى</span>`
+  },
+  {
+    id:'warn_physician', check:(scores)=>scores.physician!==null&&scores.physician>=85&&scores.physician<90,
+    urgency:'warn', title:'⚠️ رضا الطبيب يحتاج متابعة',
+    gen:(scores)=>`<strong>رضا الطبيب = ${scores.physician.toFixed(1)}%</strong> بين 85-90%.<br>
+    المقترح: <strong>1)</strong> التأكد من أن الأطباء يشرحون خطة العلاج بوضوح للمريض.<br>
+    <strong>2)</strong> مراجعة بروتوكول الـ Bedside Manner في المرور اليومي.<br>
+    <span class="sug-tag tag-warn">HCAHPS Doctor</span>`
+  },
+  {
+    id:'low_environ', check:(scores)=>scores.environ!==null&&scores.environ<80,
+    urgency:'warn', title:'بيئة العلاج تحتاج تحسين',
+    gen:(scores)=>`<strong>بيئة العلاج = ${scores.environ.toFixed(1)}%</strong> (صيانة + نظافة) أقل من الهدف.<br>
+    المقترح: <strong>1)</strong> مراجعة جداول النظافة اليومية مع قسم Housekeeping.<br>
+    <strong>2)</strong> تقرير أعطال الغرف المفتوحة وأولوية إصلاحها.<br>
+    <span class="sug-tag tag-warn">JCI FMS</span>`
+  },
+  {
+    id:'all_good', check:(scores,gap)=>scores.ov!==null&&scores.ov>=90&&gap!==null&&gap<=10,
+    urgency:'ok', title:'🏆 أداء ممتاز — الشهر كله',
+    gen:(scores,m)=>`<strong>الرضا العام = ${(scores.ov*100).toFixed(1)}%</strong> وفجوة الأقسام ≤10%.<br>
+    المقترح: <strong>1)</strong> وثّقي هذا الشهر في تقرير الجودة كـ Benchmark month.<br>
+    <strong>2)</strong> شاركي النتائج مع الإدارة العليا في مراجعة الجودة الدورية.<br>
+    <strong>3)</strong> استخدمي البيانات دي في تقرير اعتماد GAHAR/JCI القادم.<br>
+    <span class="sug-tag tag-ok">نتيجة ممتازة</span>`
+  },
+];
+
+function getDerivedScores(m){
+  if(!m||!m.dims) return null;
+  const DEPT_KEYS=['k','n','b','j'];
+  // For each derived KPI, average across all 4 departments
+  const scores={};
+  DERIVED_KPIS.forEach(dk=>{
+    const vals=[];
+    DEPT_KEYS.forEach(dk2=>{
+      const dimData=m.dims[dk2];
+      if(!dimData) return;
+      if(dk.dimIdxs){
+        const v=dk.dimIdxs.map(i=>dimData[i]?dimData[i].v:null).filter(x=>x!==null);
+        if(v.length) vals.push(v.reduce((a,b)=>a+b)/v.length);
+      } else if(dk.dimIdx!==undefined && dimData[dk.dimIdx]){
+        vals.push(dimData[dk.dimIdx].v);
+      }
+    });
+    scores[dk.id]=vals.length?vals.reduce((a,b)=>a+b)/vals.length:null;
+  });
+  // Overall
+  const kk=calcKPIs(m);
+  scores.ov=kk?kk.ov:null;
+  return scores;
+}
+
+function getDeptGap(kk){
+  if(!kk) return {gap:null,best:null,worst:null};
+  const vals=[
+    {n:'الكبد',v:kk.kabd},{n:'الأعصاب',v:kk.asab},
+    {n:'الباطنة',v:kk.bata},{n:'الجلدية',v:kk.jeld}
+  ].filter(x=>x.v!==null);
+  if(vals.length<2) return {gap:null,best:null,worst:null};
+  const best=vals.reduce((a,b)=>b.v>a.v?b:a);
+  const worst=vals.reduce((a,b)=>b.v<a.v?b:a);
+  return {gap:(best.v-worst.v)*100,best:best.n,worst:worst.n};
+}
+
+function initDeptCmp(){
+  // Build month buttons
+  const btns=document.getElementById('dc-month-btns');
+  btns.innerHTML=allMonths.map((m,i)=>`<button class="mbtn${i===dcMi?' on':''}" data-dci="${i}">${m.label}</button>`).join('');
+  btns.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      dcMi=parseInt(btn.getAttribute('data-dci'));
+      btns.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+      renderDeptCmp();
+    });
+  });
+  renderDeptCmp();
+}
+
+function renderDeptCmp(){
+  const m=allMonths[dcMi];
+  if(!m){document.getElementById('dc-month-lbl').textContent='لا توجد بيانات';return;}
+  document.getElementById('dc-month-lbl').textContent=m.label;
+  const kk=calcKPIs(m);
+  const scores=getDerivedScores(m);
+  const {gap,best,worst}=getDeptGap(kk);
+
+  // Dept overview cards
+  document.getElementById('dc-dept-cards').innerHTML=DEPTS.map(d=>{
+    const vKey=d.k==='k'?'kabd':d.k==='n'?'asab':d.k==='b'?'bata':'jeld';
+    const v=kk?kk[vKey]:null;
+    const s=v!==null?st(v,0.85,'h'):'x';
+    const dims=m.dims&&m.dims[d.k]?m.dims[d.k]:null;
+    const weakDim=dims?dims.reduce((a,b,i)=>b.v<a.v?{v:b.v,i}:a,{v:100,i:0}):null;
+    return `<div class="kc ${s}">
+      <div class="kc-l" style="color:${d.color};font-weight:700">${d.name}</div>
+      <div class="kc-v" style="color:${v!==null?sc(s):'#6B92AA'}">${v!==null?fp(v):'—'}</div>
+      <div class="kc-m"><span class="kc-tgt">الهدف ≥85%</span>${v!==null?`<span class="badge ${sb(s)}">${sl(s)}</span>`:''}</div>
+      ${weakDim&&weakDim.v<90?`<div style="font-size:9px;color:#FCD34D;margin-top:4px">⚠ أضعف بعد: ${DIMS[weakDim.i]} (${weakDim.v.toFixed(0)}%)</div>`:''}
+    </div>`;
+  }).join('');
+
+  // Radar chart — 4 depts × 8 dims
+  const radarLabels=DIMS.map(d=>d.length>10?d.substring(0,10)+'…':d);
+  const datasets=DEPTS.map(d=>{
+    const dimData=m.dims&&m.dims[d.k]?m.dims[d.k]:null;
+    const data=dimData?dimData.map(x=>x.v||0):new Array(8).fill(0);
+    return {label:d.name.replace('قسم ',''),data,borderColor:d.color,backgroundColor:d.color+'25',borderWidth:2,pointBackgroundColor:d.color};
+  });
+  if(!dcRadar){
+    dcRadar=new Chart(document.getElementById('dc-radar'),{type:'radar',data:{labels:radarLabels,datasets},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:true,position:'top',labels:{color:'#6B92AA',font:{size:9,family:'Cairo'},boxWidth:10}}},
+        scales:{r:{min:0,max:100,ticks:{stepSize:25,color:'#6B92AA',backdropColor:'transparent',font:{size:8}},
+          grid:{color:'rgba(255,255,255,.1)'},pointLabels:{color:'#E8F4FD',font:{size:9,family:'Cairo'}},
+          angleLines:{color:'rgba(255,255,255,.1)'}}}}});
+  } else {
+    dcRadar.data.labels=radarLabels;dcRadar.data.datasets=datasets;dcRadar.update();
+  }
+
+  // Bar chart — derived KPIs per dept
+  const derivedLabels=DERIVED_KPIS.map(dk=>dk.label);
+  const deptDatasets=DEPTS.map(d=>{
+    const dimData=m.dims&&m.dims[d.k]?m.dims[d.k]:null;
+    const data=DERIVED_KPIS.map(dk=>{
+      if(!dimData) return 0;
+      if(dk.dimIdxs){const v=dk.dimIdxs.map(i=>dimData[i]?dimData[i].v:0);return v.reduce((a,b)=>a+b)/v.length;}
+      return dimData[dk.dimIdx]?dimData[dk.dimIdx].v:0;
+    });
+    return {label:d.name.replace('قسم ',''),data,backgroundColor:d.color+'cc',borderRadius:4};
+  });
+  if(!dcBar){
+    dcBar=new Chart(document.getElementById('dc-bar'),{type:'bar',data:{labels:derivedLabels,datasets:deptDatasets},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:true,position:'top',labels:{color:'#6B92AA',font:{size:9,family:'Cairo'},boxWidth:10}}},
+        scales:{x:{grid:{display:false},ticks:{color:'#6B92AA',font:{size:9,family:'Cairo'}}},
+          y:{min:0,max:105,grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#6B92AA',font:{size:9},callback:v=>v+'%'}}}}});
+  } else {
+    dcBar.data.labels=derivedLabels;dcBar.data.datasets=deptDatasets;dcBar.update();
+  }
+
+  // Derived KPI cards
+  if(scores){
+    document.getElementById('dc-derived-cards').innerHTML=DERIVED_KPIS.map(dk=>{
+      const v=scores[dk.id];
+      const s=v!==null?st(v,dk.target,'h'):'x';
+      return `<div class="dc-kpi ${s}">
+        <div class="dc-kpi-l">${dk.icon} ${dk.label}<br><span style="font-size:8px">${dk.desc}</span></div>
+        <div class="dc-kpi-v" style="color:${sc(s)}">${v!==null?v.toFixed(1)+'%':'—'}</div>
+        <div class="dc-kpi-m"><span style="font-size:9px;color:var(--mut)">هدف ≥${dk.target}%</span>${v!==null?`<span class="badge ${sb(s)}">${sl(s)}</span>`:''}</div>
+      </div>`;
+    }).join('');
+  } else {
+    document.getElementById('dc-derived-cards').innerHTML='<div style="color:var(--mut);font-size:11px;padding:10px;grid-column:1/-1">أدخل الأبعاد الثمانية في تاب الإدخال لرؤية المؤشرات المشتقة</div>';
+  }
+
+  // Dimension table
+  let tHtml=`<thead><tr><th style="padding:9px 12px;background:rgba(0,0,0,.3);color:var(--mut);font-size:10px;text-align:right">البعد</th>`;
+  DEPTS.forEach(d=>{tHtml+=`<th style="padding:9px 12px;background:rgba(0,0,0,.3);color:${d.color};font-size:10px;text-align:center">${d.name.replace('قسم ','')}</th>`;});
+  tHtml+=`<th style="padding:9px 12px;background:rgba(0,0,0,.3);color:var(--mut);font-size:10px;text-align:center">المتوسط</th></tr></thead><tbody>`;
+  DIMS.forEach((dim,di)=>{
+    tHtml+=`<tr>`;
+    tHtml+=`<td style="padding:8px 12px;border-bottom:1px solid rgba(30,58,82,.4);font-size:11px">${dim}</td>`;
+    let rowVals=[];
+    DEPTS.forEach(d=>{
+      const dimData=m.dims&&m.dims[d.k]?m.dims[d.k]:null;
+      const v=dimData&&dimData[di]?dimData[di].v:null;
+      if(v!==null) rowVals.push(v);
+      const s2=v!==null?st(v,80,'h'):'x';
+      tHtml+=`<td style="padding:8px 12px;border-bottom:1px solid rgba(30,58,82,.4);text-align:center;font-family:'DM Mono',monospace;font-size:11px;font-weight:600;color:${sc(s2)};background:${s2==='g'?'rgba(16,185,129,.04)':s2==='a'?'rgba(245,158,11,.04)':'rgba(239,68,68,.04)'}">${v!==null?v.toFixed(0)+'%':'—'}</td>`;
+    });
+    const avgV=rowVals.length?rowVals.reduce((a,b)=>a+b)/rowVals.length:null;
+    const avgS=avgV!==null?st(avgV,80,'h'):'x';
+    tHtml+=`<td style="padding:8px 12px;border-bottom:1px solid rgba(30,58,82,.4);text-align:center;font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:${sc(avgS)}">${avgV!==null?avgV.toFixed(1)+'%':'—'}</td>`;
+    tHtml+=`</tr>`;
+  });
+  document.getElementById('dc-dim-table').innerHTML=tHtml+'</tbody>';
+
+  // AUTO SUGGESTIONS
+  const sugCards=[];
+  SUGGESTION_RULES.forEach(rule=>{
+    if(rule.check(scores||{},gap)){
+      sugCards.push({
+        urgency:rule.urgency,
+        title:rule.title,
+        body:rule.gen(scores||{},m,gap,best,worst)
+      });
+    }
+  });
+  if(sugCards.length===0){
+    sugCards.push({urgency:'ok',title:'✅ لا توجد تنبيهات حرجة',body:'جميع المؤشرات ضمن النطاق المقبول. استمري في المراقبة الدورية.<br><span class="sug-tag tag-ok">أداء جيد</span>'});
+  }
+  document.getElementById('dc-suggestions').innerHTML=sugCards.map(s=>`
+    <div class="sug-card ${s.urgency}">
+      <div class="sug-title"><span>${s.urgency==='urgent'?'🔴':s.urgency==='warn'?'🟡':'🟢'}</span>${s.title}</div>
+      <div class="sug-body">${s.body}</div>
+    </div>`).join('');
+}
+
+
+// ═══════════════════════════════════════════════════════════
+// KPI CARDS TAB
+// ═══════════════════════════════════════════════════════════
+
+// KPI Definitions — full library
+// targets stored in localStorage for user editing
+const KPI_LIBRARY=[
+  // ── SATISFACTION ──────────────────────────────────────
+  {
+    id:'ov', dom:'satisfaction',
+    title:'متوسط الرضا العام',
+    en:'Overall Patient Satisfaction Score',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'رضا المريض',
+    purpose:'قياس مستوى رضا المرضى الكلي عن الخدمة الطبية في المستشفى بصورة موضوعية وقابلة للمقارنة زمنياً وبين الأقسام',
+    def:'متوسط نسبة الرضا المرجّحة من استبيانات Likert عبر الأقسام الأربعة (كبد / أعصاب / باطنة / جلدية)',
+    numEn:'Sum of weighted scores across all 4 departments',
+    numAr:'مجموع الدرجات المرجّحة لكل الأقسام',
+    denEn:'Total respondents × number of departments',
+    denAr:'إجمالي المستجيبين × عدد الأقسام',
+    formula:'= (رضا الكبد + رضا الأعصاب + رضا الباطنة + رضا الجلدية) ÷ 4',
+    direction:'h', defaultTarget:85, unit:'%',
+    source:'استبيانات رضا المرضى — توزّع عند الخروج',
+    collection:'استبيان ورقي — 8 معايير — مقياس ثلاثي (ممتاز/جيدجداً/جيد)',
+    frequency:'شهري',
+    responsible:'مسؤول العلاقات العامة / مسؤول جودة القسم',
+    benchmark:'JCI PFR — ≥85% | GAHAR ≥80% | CBAHI ≥75%',
+    action:'لو < 85%: تحليل سبب التراجع حسب الأقسام والأبعاد + خطة تصحيحية فورية',
+    metaKey:'ov', calcN:'n', calcD:'d', calcType:'ratio',
+    defaultN:37.4, defaultD:44,
+  },
+  {
+    id:'kabd', dom:'satisfaction',
+    title:'رضا قسم الكبد',
+    en:'Hepatology Department Satisfaction Rate',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'رضا المريض — أقسام',
+    purpose:'قياس رضا مرضى قسم الكبد تحديداً — يعكس جودة الخدمة في أكثر الأقسام تخصصاً',
+    def:'نسبة الرضا المرجّحة من استبيان 8 أبعاد لمرضى قسم الكبد',
+    numEn:'Sum of weighted scores (Excellent×5 + VeryGood×4 + Good×3) / (respondents × 8 × 5)',
+    numAr:'مجموع (ممتاز×5 + جيدجداً×4 + جيد×3) ÷ (العدد × 8 أبعاد × 5)',
+    denEn:'Number of respondents in Hepatology',
+    denAr:'عدد المستجيبين في قسم الكبد',
+    formula:'= البسط ÷ المقام',
+    direction:'h', defaultTarget:85, unit:'%',
+    source:'استبيانات رضا المرضى — قسم الكبد فقط',
+    collection:'استبيان ورقي عند الخروج',
+    frequency:'شهري',
+    responsible:'رئيس قسم الكبد + مسؤول الجودة',
+    benchmark:'JCI ≥85% | GAHAR ≥80%',
+    action:'لو < 85%: تحليل أضعف الأبعاد في قسم الكبد + اجتماع عاجل مع رئيس القسم',
+    metaKey:'kabd', calcN:'n', calcD:'d', calcType:'ratio',
+    defaultN:9.875, defaultD:10,
+  },
+  {
+    id:'asab', dom:'satisfaction',
+    title:'رضا قسم الأعصاب',
+    en:'Neurology Department Satisfaction Rate',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'رضا المريض — أقسام',
+    purpose:'قياس رضا مرضى قسم الأعصاب — المرضى النيورولوجيون غالباً إقامة طويلة فرضاهم حساس',
+    def:'نسبة الرضا المرجّحة من استبيان 8 أبعاد لمرضى قسم الأعصاب',
+    numEn:'Sum of weighted scores for Neurology dept',
+    numAr:'مجموع الدرجات المرجّحة لقسم الأعصاب',
+    denEn:'Number of respondents in Neurology',
+    denAr:'عدد المستجيبين في قسم الأعصاب',
+    formula:'= البسط ÷ المقام',
+    direction:'h', defaultTarget:85, unit:'%',
+    source:'استبيانات رضا المرضى — قسم الأعصاب',
+    collection:'استبيان ورقي عند الخروج',
+    frequency:'شهري',
+    responsible:'رئيس قسم الأعصاب + مسؤول الجودة',
+    benchmark:'JCI ≥85% | GAHAR ≥80%',
+    action:'لو < 85%: مراجعة خاصة لبعد التمريض والطبيب',
+    metaKey:'asab', calcN:'n', calcD:'d', calcType:'ratio',
+    defaultN:9.85, defaultD:10,
+  },
+  {
+    id:'bata', dom:'satisfaction',
+    title:'رضا قسم الباطنة',
+    en:'Internal Medicine Department Satisfaction Rate',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'رضا المريض — أقسام',
+    purpose:'قياس رضا مرضى الباطنة — أكبر قسم (16 مريض) فأثقل وزناً في المتوسط',
+    def:'نسبة الرضا المرجّحة من استبيان 8 أبعاد لمرضى قسم الباطنة',
+    numEn:'Sum of weighted scores for Internal Medicine dept',
+    numAr:'مجموع الدرجات المرجّحة لقسم الباطنة',
+    denEn:'Number of respondents in Internal Medicine',
+    denAr:'عدد المستجيبين في قسم الباطنة',
+    formula:'= البسط ÷ المقام',
+    direction:'h', defaultTarget:85, unit:'%',
+    source:'استبيانات رضا المرضى — قسم الباطنة',
+    collection:'استبيان ورقي عند الخروج',
+    frequency:'شهري',
+    responsible:'رئيس قسم الباطنة + مسؤول الجودة',
+    benchmark:'JCI ≥85% | GAHAR ≥80%',
+    action:'لو < 85%: تحليل بعد الطعام وصيانة الغرفة (الأبعاد الأكثر تراجعاً تاريخياً)',
+    metaKey:'bata', calcN:'n', calcD:'d', calcType:'ratio',
+    defaultN:14.8, defaultD:16,
+  },
+  {
+    id:'jeld', dom:'satisfaction',
+    title:'رضا قسم الجلدية',
+    en:'Dermatology Department Satisfaction Rate',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'رضا المريض — أقسام',
+    purpose:'قياس رضا مرضى الجلدية — إقامة قصيرة عادة فالرضا مرتبط بسرعة الخدمة',
+    def:'نسبة الرضا المرجّحة من استبيان 8 أبعاد لمرضى الجلدية',
+    numEn:'Sum of weighted scores for Dermatology dept',
+    numAr:'مجموع الدرجات المرجّحة لقسم الجلدية',
+    denEn:'Number of respondents in Dermatology',
+    denAr:'عدد المستجيبين في قسم الجلدية',
+    formula:'= البسط ÷ المقام',
+    direction:'h', defaultTarget:85, unit:'%',
+    source:'استبيانات رضا المرضى — قسم الجلدية',
+    collection:'استبيان ورقي عند الخروج',
+    frequency:'شهري',
+    responsible:'رئيس قسم الجلدية + مسؤول الجودة',
+    benchmark:'JCI ≥85% | GAHAR ≥80%',
+    action:'لو < 85%: تحليل بعد سرعة إجراءات الدخول',
+    metaKey:'jeld', calcN:'n', calcD:'d', calcType:'ratio',
+    defaultN:7.875, defaultD:8,
+  },
+  // ── DERIVED FROM SATISFACTION ───────────────────────────
+  {
+    id:'pqi', dom:'derived',
+    title:'مؤشر الجودة المُدرَكة (PQI)',
+    en:'Perceived Quality Index',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'رضا المريض — مشتق',
+    purpose:'متوسط مرجّح بحجم كل قسم — أدق من المتوسط البسيط لأن الباطنة (16) أثقل من الجلدية (8)',
+    def:'مجموع (رضا كل قسم × عدد مستجيبيه) ÷ إجمالي المستجيبين',
+    numEn:'Σ (dept_satisfaction × dept_respondents)',
+    numAr:'مجموع (رضا القسم × عدد مستجيبيه)',
+    denEn:'Total respondents all departments',
+    denAr:'إجمالي المستجيبين في كل الأقسام',
+    formula:'= Σ(رضا_قسم × مستجيبي_قسم) ÷ الإجمالي',
+    direction:'h', defaultTarget:85, unit:'%',
+    source:'محسوب تلقائياً من بيانات الاستبيان',
+    collection:'لا يحتاج إدخال منفصل — يُشتق تلقائياً',
+    frequency:'شهري — تلقائي',
+    responsible:'مسؤول الجودة / نظام البيانات',
+    benchmark:'لا يوجد معيار دولي ثابت — أفضل من الرضا البسيط',
+    action:'مقارنته بالمتوسط البسيط تكشف التحيّز لأقسام صغيرة',
+    metaKey:null, calcType:'info',
+  },
+  {
+    id:'momentum', dom:'derived',
+    title:'زخم الرضا (Momentum)',
+    en:'Satisfaction Momentum Index',
+    type:'tp', typeAr:'عملية — Process',
+    domain_ar:'رضا المريض — مشتق',
+    purpose:'قياس اتجاه التحسن أو التراجع — الاتجاه أهم من الرقم المطلق',
+    def:'معدل التغير في الرضا العام من الشهر السابق للحالي',
+    numEn:'(Current month overall) - (Previous month overall)',
+    numAr:'(الرضا هذا الشهر) - (الرضا الشهر السابق)',
+    denEn:'Previous month overall satisfaction',
+    denAr:'رضا الشهر السابق',
+    formula:'= ((هذا الشهر - الشهر السابق) ÷ الشهر السابق) × 100',
+    direction:'h', defaultTarget:0, unit:'%',
+    source:'محسوب تلقائياً من بيانات الشهرين',
+    collection:'لا يحتاج إدخال — يُشتق تلقائياً',
+    frequency:'شهري — تلقائي',
+    responsible:'مسؤول الجودة',
+    benchmark:'≥ 0% (لا انخفاض) | تحسن > +2% = ممتاز',
+    action:'لو < -5%: تحقيق فوري عن سبب الانخفاض الحاد',
+    metaKey:null, calcType:'info',
+  },
+  {
+    id:'qfloor', dom:'derived',
+    title:'مؤشر الحد الأدنى للجودة',
+    en:'Quality Floor Index',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'رضا المريض — مشتق',
+    purpose:'يجيب على سؤال: هل حتى أضعف قسم فوق الخط الأحمر؟ — يمنع إخفاء تراجع قسم واحد خلف متوسط جيد',
+    def:'نسبة أدنى رضا قسم إلى الهدف المطلوب',
+    numEn:'Minimum department satisfaction score',
+    numAr:'أقل نسبة رضا بين الأقسام الأربعة',
+    denEn:'Target (85%)',
+    denAr:'الهدف (85%)',
+    formula:'= أدنى قسم ÷ 85% × 100',
+    direction:'h', defaultTarget:100, unit:'%',
+    source:'محسوب تلقائياً',
+    collection:'لا يحتاج إدخال',
+    frequency:'شهري — تلقائي',
+    responsible:'مسؤول الجودة',
+    benchmark:'= 100% يعني كل الأقسام فوق الهدف | < 100% = خطر',
+    action:'لو < 90%: القسم الأضعف يحتاج خطة تحسين عاجلة',
+    metaKey:null, calcType:'info',
+  },
+  {
+    id:'consistency', dom:'derived',
+    title:'ثبات الجودة بين الأقسام',
+    en:'Interdepartmental Quality Consistency',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'رضا المريض — مشتق',
+    purpose:'قياس تجانس الجودة بين الأقسام — JCI يطالب بتقليص التباين لضمان تساوي فرص المرضى',
+    def:'الفجوة بين أعلى وأدنى رضا قسم (الأقل = الأفضل)',
+    numEn:'MAX(dept satisfactions) - MIN(dept satisfactions)',
+    numAr:'أعلى نسبة رضا - أدنى نسبة رضا',
+    denEn:'N/A',
+    denAr:'لا مقام — قيمة مطلقة',
+    formula:'= max(الكبد, الأعصاب, الباطنة, الجلدية) - min(الكبد, الأعصاب, الباطنة, الجلدية)',
+    direction:'l', defaultTarget:10, unit:'%',
+    source:'محسوب تلقائياً من نسب الأقسام',
+    collection:'لا يحتاج إدخال',
+    frequency:'شهري — تلقائي',
+    responsible:'مدير الجودة',
+    benchmark:'≤ 10% ممتاز | 10-15% مقبول | > 15% تدخل مطلوب',
+    action:'لو > 15%: تحليل سبب الفجوة + نقل Best Practices من الأفضل للأضعف',
+    metaKey:null, calcType:'info',
+  },
+  // ── COMPLAINTS & RESPONSE ───────────────────────────────
+  {
+    id:'c100', dom:'complaints',
+    title:'معدل الشكاوى لكل 100 مريض',
+    en:'Complaints per 100 Patients',
+    type:'tp', typeAr:'عملية — Process',
+    domain_ar:'الشكاوى',
+    purpose:'تطبيع عدد الشكاوى بحجم المرضى للسماح بالمقارنة الدقيقة بين الأشهر والمستشفيات',
+    def:'عدد الشكاوى الرسمية لكل 100 مريض خُدموا في نفس الفترة',
+    numEn:'Total complaints × 100',
+    numAr:'إجمالي الشكاوى × 100',
+    denEn:'Total patients served',
+    denAr:'إجمالي المرضى المخدومين',
+    formula:'= (إجمالي الشكاوى ÷ إجمالي المرضى) × 100',
+    direction:'l', defaultTarget:2, unit:'/100',
+    source:'سجل الشكاوى الرسمي + إحصاء المرضى',
+    collection:'يدوي — تجميع شهري من سجل الشكاوى',
+    frequency:'شهري',
+    responsible:'مسؤول العلاقات العامة',
+    benchmark:'≤ 2 شكوى/100 مريض | JCI PFR',
+    action:'لو > 2: تصنيف الشكاوى وتحديد الأكثر تكراراً فوراً',
+    metaKey:'c100', calcN:'tc', calcD:'tp', calcType:'rate100',
+    defaultN:3, defaultD:44,
+  },
+  {
+    id:'res', dom:'complaints',
+    title:'معدل حل الشكاوى في الوقت المحدد',
+    en:'Timely Complaint Resolution Rate',
+    type:'tp', typeAr:'عملية — Process',
+    domain_ar:'الشكاوى — الاستجابة',
+    purpose:'قياس قدرة المستشفى على الاستجابة للشكاوى بسرعة — المريض الغاضب الذي لم يُجاب في 48h يتحول لـ detractor',
+    def:'نسبة الشكاوى التي تم حلها ومعالجتها رسمياً خلال 48 ساعة من وقت الاستلام',
+    numEn:'Complaints resolved within 48 hours × 100',
+    numAr:'عدد الشكاوى المحلولة خلال 48 ساعة × 100',
+    denEn:'Total complaints received',
+    denAr:'إجمالي الشكاوى الواردة',
+    formula:'= (شكاوى محلولة ≤48h ÷ إجمالي الشكاوى) × 100',
+    direction:'h', defaultTarget:90, unit:'%',
+    source:'سجل الشكاوى + وقت الاستلام والإغلاق',
+    collection:'يدوي من نموذج تتبع الشكاوى',
+    frequency:'شهري',
+    responsible:'مسؤول علاقات المرضى / رئيس قسم الجودة',
+    benchmark:'JCI GLD ≥90% | CBAHI ≥85%',
+    action:'لو < 90%: مراجعة بروتوكول الاستجابة وتعيين مسؤول متابعة يومي',
+    metaKey:'res', calcN:'n', calcD:'d', calcType:'ratio',
+    defaultN:8, defaultD:10,
+  },
+  {
+    id:'cl', dom:'complaints',
+    title:'متوسط وقت إغلاق الشكوى',
+    en:'Average Complaint Closure Time',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'الشكاوى — الاستجابة',
+    purpose:'قياس كفاءة دورة معالجة الشكوى من الاستلام للإغلاق — مؤشر كفاءة العملية الداخلية',
+    def:'متوسط عدد الأيام من تاريخ استلام الشكوى حتى إغلاقها رسمياً',
+    numEn:'Sum of closure days for all resolved complaints',
+    numAr:'مجموع أيام الإغلاق لكل الشكاوى المغلقة',
+    denEn:'Total complaints closed in the period',
+    denAr:'عدد الشكاوى المغلقة في نفس الفترة',
+    formula:'= مجموع أيام الإغلاق ÷ عدد الشكاوى المغلقة',
+    direction:'l', defaultTarget:3, unit:'يوم',
+    source:'سجل الشكاوى + تاريخ الاستلام والإغلاق',
+    collection:'نموذج تتبع الشكاوى — يدوي شهري',
+    frequency:'شهري',
+    responsible:'مسؤول الجودة',
+    benchmark:'≤ 3 أيام Best Practice | ≤ 5 أيام مقبول',
+    action:'لو > 3 أيام: تحديد الشكاوى التي تجاوزت المدة وتحليل سبب التأخير',
+    metaKey:'cl', calcN:'n', calcD:'d', calcType:'avg',
+    defaultN:15, defaultD:5,
+  },
+  // ── QUALITY INDICATORS ─────────────────────────────────
+  {
+    id:'nursing', dom:'quality',
+    title:'رضا التمريض (Nursing Score)',
+    en:'Nursing Care Satisfaction Score',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'جودة الخدمة — التمريض',
+    purpose:'عزل بُعد التمريض لأنه أكثر احتكاكاً مع المريض ومؤشر مباشر على جودة رعاية التمريض',
+    def:'متوسط نسبة الرضا على بعد "معاملة ومهارة فريق التمريض" عبر الأقسام الأربعة',
+    numEn:'Average of dimension 3 (Nursing care) score across all departments',
+    numAr:'متوسط نسبة البعد الثالث (التمريض) عبر الأقسام الأربعة',
+    denEn:'N/A — direct percentage',
+    denAr:'يُشتق مباشرة من بيانات الأبعاد',
+    formula:'= متوسط (تمريض الكبد + تمريض الأعصاب + تمريض الباطنة + تمريض الجلدية) ÷ 4',
+    direction:'h', defaultTarget:90, unit:'%',
+    source:'الأبعاد التفصيلية من الاستبيان (البعد الثالث)',
+    collection:'استبيان رضا المرضى — يُشتق تلقائياً',
+    frequency:'شهري — تلقائي',
+    responsible:'رئيس قسم التمريض + مدير الجودة',
+    benchmark:'NDNQI ≥90% | JCI PFR',
+    action:'لو < 85%: تدريب فوري على مهارات التواصل + مراجعة بروتوكول الاستجابة لنداء المريض',
+    metaKey:null, calcType:'info',
+  },
+  {
+    id:'physician', dom:'quality',
+    title:'رضا الطبيب (Physician Score)',
+    en:'Physician Communication Satisfaction Score',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'جودة الخدمة — الطبيب',
+    purpose:'قياس إدراك المريض لكفاءة الطبيب وشرحه لخطة العلاج — مؤشر سلامة المريض وليس فقط رضاه',
+    def:'متوسط نسبة الرضا على بعد "كفاءة الطبيب الاستشاري وشرح خطة العلاج" عبر الأقسام',
+    numEn:'Average of dimension 4 (Physician communication) across departments',
+    numAr:'متوسط نسبة البعد الرابع (الطبيب) عبر الأقسام الأربعة',
+    denEn:'N/A — direct percentage',
+    denAr:'يُشتق من بيانات الأبعاد',
+    formula:'= متوسط (طبيب الكبد + طبيب الأعصاب + طبيب الباطنة + طبيب الجلدية) ÷ 4',
+    direction:'h', defaultTarget:90, unit:'%',
+    source:'الأبعاد التفصيلية من الاستبيان (البعد الرابع)',
+    collection:'استبيان رضا المرضى — يُشتق تلقائياً',
+    frequency:'شهري — تلقائي',
+    responsible:'رئيس الأطباء / رئيس قسم الجودة الطبية',
+    benchmark:'HCAHPS Doctor Communication ≥90% | JCI PFR',
+    action:'لو < 85%: ورشة Bedside Communication للأطباء + تدقيق على شرح خطة العلاج',
+    metaKey:null, calcType:'info',
+  },
+  {
+    id:'food', dom:'quality',
+    title:'رضا جودة التغذية',
+    en:'Food Quality Satisfaction Score',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'جودة الخدمة — التغذية',
+    purpose:'الطعام من أكثر أسباب عدم الرضا في المستشفيات — عزله يساعد في استهداف التدخل بدقة',
+    def:'متوسط نسبة الرضا على بعد "جودة الطعام" عبر الأقسام ذات الصلة',
+    numEn:'Average of dimension 7 (Food quality) across inpatient departments',
+    numAr:'متوسط نسبة البعد السابع (الطعام) عبر الأقسام',
+    denEn:'N/A — direct percentage',
+    denAr:'يُشتق من بيانات الأبعاد',
+    formula:'= متوسط (طعام الكبد + طعام الأعصاب + طعام الباطنة + طعام الجلدية) ÷ 4',
+    direction:'h', defaultTarget:80, unit:'%',
+    source:'الأبعاد التفصيلية من الاستبيان (البعد السابع)',
+    collection:'استبيان رضا المرضى — يُشتق تلقائياً',
+    frequency:'شهري — تلقائي',
+    responsible:'مدير خدمة التغذية + مسؤول الجودة',
+    benchmark:'≥80% هدف داخلي | JCI FMS.4 يشترط سلامة وجودة الطعام',
+    action:'لو < 80%: مراجعة قائمة الطعام + زيارة ميدانية للمطبخ + استطلاع رأي فوري',
+    metaKey:null, calcType:'info',
+  },
+  {
+    id:'environ', dom:'quality',
+    title:'بيئة العلاج (Nظافة + صيانة)',
+    en:'Environment of Care Score',
+    type:'to', typeAr:'نتائج — Outcome',
+    domain_ar:'جودة الخدمة — البيئة',
+    purpose:'البيئة المادية تؤثر مباشرة على تعافي المريض — الضوضاء والنظافة مرتبطان بمعدل العدوى',
+    def:'متوسط البعدين 5 و6 (صيانة الغرفة + نظافتها) عبر الأقسام الأربعة',
+    numEn:'Average of dimensions 5+6 (Maintenance + Cleanliness) across departments',
+    numAr:'متوسط البعدين 5 و6 (صيانة + نظافة) × 4 أقسام',
+    denEn:'N/A — direct percentage',
+    denAr:'يُشتق من بيانات الأبعاد',
+    formula:'= متوسط (البعد5 + البعد6) لكل الأقسام',
+    direction:'h', defaultTarget:85, unit:'%',
+    source:'الأبعاد التفصيلية من الاستبيان (البعدان 5 و6)',
+    collection:'استبيان رضا المرضى — يُشتق تلقائياً',
+    frequency:'شهري — تلقائي',
+    responsible:'مدير الخدمات المساندة (Housekeeping) + مدير الصيانة',
+    benchmark:'JCI FMS ≥85% | HAI Prevention Standards',
+    action:'لو < 80%: تدقيق على جداول التنظيف + قائمة أعطال الغرف المفتوحة',
+    metaKey:null, calcType:'info',
+  },
+];
+
+// Load/save custom targets from localStorage
+function getKPITargets(){
+  try{return JSON.parse(localStorage.getItem('kpi_batina_targets')||'{}');}catch{return {};}
+}
+function saveKPITarget(id, val){
+  const t=getKPITargets(); t[id]=val;
+  localStorage.setItem('kpi_batina_targets',JSON.stringify(t));
+}
+function getTarget(kpi){
+  const t=getKPITargets();
+  return t[kpi.id]!==undefined ? t[kpi.id] : kpi.defaultTarget;
+}
+
+function buildKPICards(dom='all'){
+  const filtered=dom==='all'?KPI_LIBRARY:KPI_LIBRARY.filter(k=>k.dom===dom);
+  // Update count badges
+  const doms=['satisfaction','derived','complaints','quality'];
+  const domLabels={satisfaction:'رضا المريض',derived:'مشتقة',complaints:'الشكاوى',quality:'جودة الخدمة'};
+  document.getElementById('kpi-count-badges').innerHTML=doms.map(d=>{
+    const cnt=KPI_LIBRARY.filter(k=>k.dom===d).length;
+    const colors={satisfaction:'rgba(14,165,233,.15)',derived:'rgba(167,139,250,.15)',complaints:'rgba(239,68,68,.15)',quality:'rgba(16,185,129,.15)'};
+    const tcs={satisfaction:'#38BDF8',derived:'#C4B5FD',complaints:'#FCA5A5',quality:'#34D399'};
+    return `<span style="font-size:9px;padding:3px 10px;border-radius:12px;background:${colors[d]};color:${tcs[d]}">${domLabels[d]} (${cnt})</span>`;
+  }).join('');
+
+  const kpis=calcKPIs(allMonths[curMi]||{});
+
+  document.getElementById('kc-grid').innerHTML=filtered.map(kpi=>{
+    const tgt=getTarget(kpi);
+    // Get current value for this month if available
+    const curVal=kpis&&kpi.metaKey?kpis[kpi.metaKey]:null;
+    const s=curVal!==null?st(curVal,kpi.direction==='h'?tgt/100:tgt,kpi.direction):'x';
+    // Monthly values
+    const monthlyVals=allMonths.slice(0,8).map(m=>{
+      const k=calcKPIs(m);
+      if(!k||!kpi.metaKey) return null;
+      return k[kpi.metaKey];
+    });
+    const monthlyHtml=allMonths.length>0?
+      `<div class="kcard-monthly">
+        <div style="font-size:9px;color:var(--mut);margin-bottom:5px">القيم الشهرية ← اسحب لرؤية الكل</div>
+        <div class="kcard-monthly-row">
+          ${allMonths.slice(0,8).map((m,i)=>{
+            const v=monthlyVals[i];
+            const vs=v!==null?st(v,kpi.direction==='h'?tgt/100:tgt,kpi.direction):'x';
+            const disp=v!==null?(kpi.unit==='%'?(v*100).toFixed(1)+'%':kpi.unit==='يوم'?v.toFixed(1)+' يوم':v.toFixed(1)+kpi.unit):'—';
+            return `<div class="kcard-mo"><div class="kcard-mo-lbl">${m.label.split(' ')[0].substring(0,4)}</div><div class="kcard-mo-val" style="color:${sc(vs)}">${disp}</div></div>`;
+          }).join('')}
+        </div>
+      </div>`:
+      `<div style="font-size:10px;color:var(--mut)">أضف أشهراً لرؤية القيم التاريخية</div>`;
+
+    // Show current value + link to calc tab
+    let calcHtml='';
+    if(curVal!==null){
+      const dispV=kpi.unit==='%'?(curVal*100).toFixed(1)+'%':kpi.unit==='يوم'?curVal.toFixed(1)+' يوم':kpi.unit==='nps'?(curVal>=0?'+':'')+Math.round(curVal)+'':curVal.toFixed(1);
+      calcHtml=`<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);border-radius:7px;padding:10px 13px">
+        <div>
+          <div style="font-size:9px;color:#34D399;margin-bottom:3px">✅ القيمة المحسوبة — ${allMonths[curMi]?allMonths[curMi].label:'—'}</div>
+          <div style="font-size:24px;font-weight:700;font-family:'DM Mono',monospace;color:${sc(s)}">${dispV}</div>
+          <div style="font-size:9px;color:var(--mut)">الهدف: ${tgt}${kpi.unit==='%'?'%':' '+kpi.unit}</div>
+        </div>
+        <span class="badge ${sb(s)}" style="font-size:11px;padding:4px 10px">${sl(s)}</span>
+      </div>`;
+    } else {
+      calcHtml=`<div class="guide-note"><span class="icon">💡</span><div>
+        لعرض القيمة المحسوبة: <strong>انتقلي لتاب "إدخال البيانات"</strong> ← اختاري الشهر ← أدخلي البيانات ← احفظي.<br>
+        أو استخدمي تاب <strong>"🧮 الحساب والتحقق"</strong> لحساب قيمة أي مؤشر لأي شهر.
+      </div></div>`;
+    }
+
+    const typeColors={tp:'ktype-p',to:'ktype-o','tp':'ktype-p'};
+
+    return `<div class="kcard" data-dom="${kpi.dom}" id="kcard-${kpi.id}">
+      <div class="kcard-hdr">
+        <div>
+          <div class="kcard-title">${kpi.title}</div>
+          <div class="kcard-en">${kpi.en}</div>
+        </div>
+        <div class="kcard-badges">
+          <span class="ktype ${kpi.type==='to'?'ktype-o':'ktype-p'}">${kpi.typeAr}</span>
+          <span style="font-size:8px;color:var(--mut)">${kpi.domain_ar}</span>
+          ${curVal!==null?`<span class="badge ${sb(s)}" style="margin-top:2px">آخر قيمة: ${kpi.unit==='%'?(curVal*100).toFixed(1)+'%':kpi.unit==='يوم'?curVal.toFixed(1)+' يوم':curVal.toFixed(1)+kpi.unit}</span>`:''}
+        </div>
+      </div>
+      <div class="kcard-body">
+        <!-- Purpose -->
+        <div class="kcard-def"><strong style="color:var(--txt)">الهدف من المؤشر:</strong> ${kpi.purpose}</div>
+        <!-- Definition -->
+        <div class="kcard-def" style="border-right-color:var(--pur)"><strong style="color:var(--txt)">التعريف:</strong> ${kpi.def}</div>
+        <!-- Formula -->
+        <div class="kcard-formula">
+          <div class="kcard-formula-lbl">المعادلة — Formula</div>
+          <div style="font-size:11px;color:#38BDF8;margin-bottom:8px;padding:5px 8px;background:rgba(0,0,0,.2);border-radius:4px;font-family:'DM Mono',monospace">${kpi.formula}</div>
+          <div class="kcard-frow">
+            <div class="kcard-fbox">
+              <div class="kcard-flbl">البسط — Numerator</div>
+              <div class="kcard-fval">${kpi.numEn}</div>
+              <div class="kcard-fval-ar">${kpi.numAr}</div>
+            </div>
+            <div class="kcard-fbox">
+              <div class="kcard-flbl">المقام — Denominator</div>
+              <div class="kcard-fval">${kpi.denEn}</div>
+              <div class="kcard-fval-ar">${kpi.denAr}</div>
+            </div>
+          </div>
+        </div>
+        <!-- Meta 3-col -->
+        <div class="kcard-meta-grid">
+          <div class="kcard-meta-item">
+            <div class="kcard-meta-lbl">مصدر البيانات</div>
+            <div class="kcard-meta-val" style="font-size:9px">${kpi.source}</div>
+          </div>
+          <div class="kcard-meta-item">
+            <div class="kcard-meta-lbl">طريقة الجمع</div>
+            <div class="kcard-meta-val" style="font-size:9px">${kpi.collection}</div>
+          </div>
+          <div class="kcard-meta-item">
+            <div class="kcard-meta-lbl">معدل الإبلاغ</div>
+            <div class="kcard-meta-val">${kpi.frequency}</div>
+          </div>
+          <div class="kcard-meta-item">
+            <div class="kcard-meta-lbl">المسؤول</div>
+            <div class="kcard-meta-val" style="font-size:9px">${kpi.responsible}</div>
+          </div>
+          <div class="kcard-meta-item">
+            <div class="kcard-meta-lbl">المعيار الدولي</div>
+            <div class="kcard-meta-val" style="font-size:9px;color:#38BDF8">${kpi.benchmark}</div>
+          </div>
+          <div class="kcard-meta-item">
+            <div class="kcard-meta-lbl">الهدف ✏️ (قابل للتعديل)</div>
+            <div class="kcard-target-edit">
+              <input type="number" id="tgt-${kpi.id}" value="${tgt}" min="0" max="200" step="0.5" onchange="updateTarget('${kpi.id}',this.value)">
+              <span>${kpi.unit==='%'?'%':kpi.unit}</span>
+              <span class="edit-saved" id="tgt-saved-${kpi.id}">✓</span>
+            </div>
+          </div>
+        </div>
+        <!-- Action -->
+        <div class="kcard-def" style="border-right-color:var(--amb)"><strong style="color:var(--amb)">الإجراء المطلوب:</strong> ${kpi.action}</div>
+        <!-- Monthly values -->
+        ${monthlyHtml}
+        <!-- Calculator -->
+        ${calcHtml}
+      </div>
+      <div class="kcard-footer">
+        <div class="kcard-fi">
+          <div class="kcard-fi-lbl">الهدف الحالي</div>
+          <div class="kcard-fi-val" style="color:#38BDF8" id="footer-tgt-${kpi.id}">${tgt}${kpi.unit==='%'?'%':' '+kpi.unit}</div>
+        </div>
+        <div class="kcard-fi">
+          <div class="kcard-fi-lbl">اتجاه التحسن</div>
+          <div class="kcard-fi-val">${kpi.direction==='h'?'↑ الأعلى أفضل':'↓ الأقل أفضل'}</div>
+        </div>
+        <div class="kcard-fi">
+          <div class="kcard-fi-lbl">المعيار الدولي</div>
+          <div class="kcard-fi-val" style="font-size:9px">${kpi.benchmark.split('|')[0].trim()}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Wire filter buttons
+  document.querySelectorAll('.kc-fb').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.kc-fb').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+      buildKPICards(btn.getAttribute('data-dom'));
+    });
+  });
+
+  // Init calculators
+  KPI_LIBRARY.forEach(kpi=>{
+    if(kpi.calcType!=='info') recalcKPICard(kpi.id);
+  });
+}
+
+function recalcKPICard(id){
+  const kpi=KPI_LIBRARY.find(k=>k.id===id);
+  if(!kpi||kpi.calcType==='info') return;
+  const n=parseFloat(document.getElementById('calc-n-'+id)?.value)||0;
+  const d=parseFloat(document.getElementById('calc-d-'+id)?.value)||0;
+  const tgt=getTarget(kpi);
+  let raw=null;
+  if(kpi.calcType==='ratio') raw=d>0?n/d:null;
+  else if(kpi.calcType==='rate100') raw=d>0?n/d*100:null;
+  else if(kpi.calcType==='avg') raw=d>0?n/d:null;
+  const tgtNorm=kpi.unit==='%'&&kpi.calcType!=='rate100'?tgt/100:tgt;
+  const s=raw!==null?st(raw,tgtNorm,kpi.direction):'x';
+  const disp=raw!==null?(kpi.unit==='%'?(raw*100).toFixed(1)+'%':kpi.unit==='يوم'?raw.toFixed(1)+' يوم':kpi.calcType==='rate100'?raw.toFixed(1)+'/100':raw.toFixed(1)+kpi.unit):'—';
+  const res=document.getElementById('calc-res-'+id);
+  const stEl=document.getElementById('calc-st-'+id);
+  if(res){res.textContent=disp;res.style.color=sc(s);}
+  if(stEl){stEl.textContent=raw!==null?sl(s):'—';stEl.className='badge '+sb(s);}
+}
+
+function updateTarget(id, val){
+  const v=parseFloat(val);
+  if(isNaN(v)) return;
+  saveKPITarget(id,v);
+  const kpi=KPI_LIBRARY.find(k=>k.id===id);
+  const unit=kpi?kpi.unit:'';
+  const footerEl=document.getElementById('footer-tgt-'+id);
+  if(footerEl) footerEl.textContent=v+(unit==='%'?'%':' '+unit);
+  const savedEl=document.getElementById('tgt-saved-'+id);
+  if(savedEl){savedEl.style.display='inline';setTimeout(()=>savedEl.style.display='none',1500);}
+  recalcKPICard(id);
+  toast('✓ تم حفظ الهدف الجديد للمؤشر');
+}
+
+
+function updateMiniCharts(){
+  const lbls=allMonths.map(m=>m.label.split(' ')[0].substring(0,3));
+  const pr=allMonths.map((_,i)=>i===curMi?5:2);
+  const mkC=c=>allMonths.map((_,i)=>i===curMi?'#fff':c);
+  // NPS
+  const npsD=allMonths.map(m=>{const k=calcKPIs(m);return k&&k.nps!==null?k.nps:null;});
+  if(!npsCh){
+    npsCh=new Chart(document.getElementById('npsC'),{type:'line',data:{labels:lbls,datasets:[
+      {data:npsD,borderColor:'#A78BFA',backgroundColor:'rgba(167,139,250,.1)',tension:0.4,pointRadius:pr,pointBackgroundColor:mkC('#A78BFA'),borderWidth:1.5,fill:true,spanGaps:true},
+      {data:allMonths.map(()=>50),borderColor:'rgba(255,255,255,.15)',borderDash:[3,3],pointRadius:0,borderWidth:1}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#172B40',borderColor:'#1E3A52',borderWidth:1,titleColor:'#E8F4FD',bodyColor:'#6B92AA',padding:5}},scales:{x:{grid:{display:false},ticks:{color:'#6B92AA',font:{size:8,family:'Cairo'}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#6B92AA',font:{size:8}}}}}});
+  } else {npsCh.data.labels=lbls;npsCh.data.datasets[0].data=npsD;npsCh.data.datasets[0].pointRadius=pr;npsCh.data.datasets[0].pointBackgroundColor=mkC('#A78BFA');npsCh.update();}
+  // Response: res + ro
+  const resD=allMonths.map(m=>{const k=calcKPIs(m);return k&&k.res!==null?k.res*100:null;});
+  const roD=allMonths.map(m=>{const k=calcKPIs(m);return k&&k.ro!==null?k.ro*100:null;});
+  if(!respCh){
+    respCh=new Chart(document.getElementById('respC'),{type:'line',data:{labels:lbls,datasets:[
+      {label:'حل ≤48h',data:resD,borderColor:'#10B981',backgroundColor:'rgba(16,185,129,.08)',tension:0.4,pointRadius:pr,borderWidth:1.5,spanGaps:true},
+      {label:'إعادة فتح',data:roD,borderColor:'#EF4444',backgroundColor:'rgba(239,68,68,.08)',tension:0.4,pointRadius:pr,borderWidth:1.5,spanGaps:true}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{color:'#6B92AA',font:{size:8},boxWidth:8}}},scales:{x:{grid:{display:false},ticks:{color:'#6B92AA',font:{size:8,family:'Cairo'}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#6B92AA',font:{size:8},callback:v=>v+'%'}}}}});
+  } else {respCh.data.labels=lbls;respCh.data.datasets[0].data=resD;respCh.data.datasets[1].data=roD;respCh.data.datasets[0].pointRadius=pr;respCh.data.datasets[1].pointRadius=pr;respCh.update();}
+  // Suggestions + recurrence
+  const sgD=allMonths.map(m=>{const k=calcKPIs(m);return k&&k.sg!==null?k.sg*100:null;});
+  const rrD=allMonths.map(m=>{const k=calcKPIs(m);return k&&k.rr!==null?k.rr*100:null;});
+  if(!suggCh){
+    suggCh=new Chart(document.getElementById('suggC'),{type:'line',data:{labels:lbls,datasets:[
+      {label:'تطبيق المقترحات',data:sgD,borderColor:'#0EA5E9',backgroundColor:'rgba(14,165,233,.08)',tension:0.4,pointRadius:pr,borderWidth:1.5,spanGaps:true},
+      {label:'تكرار الشكوى',data:rrD,borderColor:'#F59E0B',backgroundColor:'rgba(245,158,11,.08)',tension:0.4,pointRadius:pr,borderWidth:1.5,spanGaps:true}
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{color:'#6B92AA',font:{size:8},boxWidth:8}}},scales:{x:{grid:{display:false},ticks:{color:'#6B92AA',font:{size:8,family:'Cairo'}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#6B92AA',font:{size:8},callback:v=>v+'%'}}}}});
+  } else {suggCh.data.labels=lbls;suggCh.data.datasets[0].data=sgD;suggCh.data.datasets[1].data=rrD;suggCh.data.datasets[0].pointRadius=pr;suggCh.data.datasets[1].pointRadius=pr;suggCh.update();}
+}
+
+
+// ═══════════════════════════════════════════════════════════
+// CALC & VERIFY TAB
+// ═══════════════════════════════════════════════════════════
+let calcSelKey=null;
+
+function initCalcTab(){
+  const years=[...new Set(allMonths.map(m=>m.year))].sort();
+  let html='';
+  years.forEach(yr=>{
+    html+=`<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;background:rgba(0,0,0,.15);border-radius:7px;border-right:2px solid var(--blu)">`;
+    html+=`<span style="font-size:11px;font-weight:700;color:var(--blu);min-width:44px">${yr}</span>`;
+    allMonths.filter(m=>m.year===yr).forEach(m=>{
+      const k=calcKPIs(m);
+      const hasData=k&&k.ov!==null;
+      const active=calcSelKey===m.key;
+      html+=`<button class="pb${active?' on':''}" data-calckey="${m.key}"`;
+      if(!hasData) html+=` style="opacity:.5" title="لا توجد بيانات كافية"`;
+      html+=`>${m.label.split(' ')[0].substring(0,4)+'<br><span style=\'font-size:8px\'>'+(hasData?'✓ بيانات':'بدون')+'</span>'}</button>`;
+    });
+    html+=`</div>`;
+  });
+  document.getElementById('calc-year-rows').innerHTML=html;
+  document.querySelectorAll('#calc-year-rows button[data-calckey]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      calcSelKey=btn.getAttribute('data-calckey');
+      renderCalcResults();
+    });
+  });
+  // Auto-select last month with data
+  const lastWithData=allMonths.filter(m=>{const k=calcKPIs(m);return k&&k.ov!==null;}).pop();
+  if(lastWithData&&!calcSelKey){calcSelKey=lastWithData.key;renderCalcResults();}
+}
+
+function renderCalcResults(){
+  const m=allMonths.find(x=>x.key===calcSelKey);
+  if(!m){document.getElementById('calc-results').innerHTML='';return;}
+  const k=calcKPIs(m);
+
+  // Update selected label
+  const lbl=document.getElementById('calc-selected-label');
+  const txt=document.getElementById('calc-selected-text');
+  if(lbl&&txt){
+    lbl.style.display='flex';
+    const total=allMonths.findIndex(x=>x.key===calcSelKey)+1;
+    txt.innerHTML=`تعرضين نتائج: <strong>${m.label}</strong> | إجمالي المستجيبين: <strong>${(m.k_dd||0)+(m.n_dd||0)+(m.b_dd||0)+(m.j_dd||0)}</strong>`;
+  }
+  // Refresh month buttons active state
+  document.querySelectorAll('#calc-year-rows button[data-calckey]').forEach(b=>{
+    b.classList.toggle('on',b.getAttribute('data-calckey')===calcSelKey);
+  });
+
+  // All KPI results
+  const allKPIs=[
+    {l:'رضا قسم الكبد',v:k.kabd,t:0.85,dir:'h',fmt:'p',icon:'🔵'},
+    {l:'رضا قسم الأعصاب',v:k.asab,t:0.85,dir:'h',fmt:'p',icon:'🟢'},
+    {l:'رضا قسم الباطنة',v:k.bata,t:0.85,dir:'h',fmt:'p',icon:'🟣'},
+    {l:'رضا قسم الجلدية',v:k.jeld,t:0.85,dir:'h',fmt:'p',icon:'🟡'},
+    {l:'متوسط الرضا العام',v:k.ov,t:0.85,dir:'h',fmt:'p',icon:'⭐'},
+    {l:'شكاوى / 100 مريض',v:k.c100,t:2,dir:'l',fmt:'n',icon:'📣'},
+    {l:'NPS',v:k.nps,t:50,dir:'h',fmt:'nps',icon:'💬'},
+    {l:'حل الشكاوى ≤48h',v:k.res,t:0.90,dir:'h',fmt:'p',icon:'⏱'},
+    {l:'وقت إغلاق الشكوى',v:k.cl,t:3,dir:'l',fmt:'d',icon:'📅'},
+    {l:'إعادة فتح الشكوى',v:k.ro,t:0.05,dir:'l',fmt:'p',icon:'🔄'},
+    {l:'تحويل لـ RCA',v:k.rc,t:1.0,dir:'h',fmt:'p',icon:'🔬'},
+    {l:'تكرار نفس الشكوى',v:k.rr,t:0.10,dir:'l',fmt:'p',icon:'🔁'},
+    {l:'تطبيق المقترحات',v:k.sg,t:0.50,dir:'h',fmt:'p',icon:'💡'},
+    {l:'وقت مراجعة المقترح',v:k.st,t:14,dir:'l',fmt:'d',icon:'📋'},
+  ];
+
+  document.getElementById('calc-results').innerHTML=allKPIs.map(c=>{
+    const s=c.v!==null?st(c.v,c.fmt==='p'&&c.dir==='h'?c.t:c.t,c.dir):'x';
+    const disp=c.v!==null?(c.fmt==='p'?(c.v*100).toFixed(1)+'%':c.fmt==='d'?c.v.toFixed(1)+' يوم':c.fmt==='nps'?(c.v>=0?'+':'')+Math.round(c.v)+'':c.v.toFixed(1)):'—';
+    const guideNote=c.v===null?'<div style="font-size:8px;color:#FDE68A;margin-top:3px">📝 أدخل البيانات أولاً</div>':'';
+    return `<div class="kc ${s}" style="cursor:default">
+      <div class="kc-l">${c.icon} ${c.l}</div>
+      <div class="kc-v" style="color:${sc(s)};font-size:${c.fmt==='nps'?'28':'22'}px">${disp}</div>
+      <div class="kc-m"><span class="kc-tgt">${c.dir==='h'?'≥':'≤'}${c.fmt==='p'?(c.t*100)+'%':c.t}</span>${c.v!==null?`<span class="badge ${sb(s)}">${sl(s)}</span>`:''}</div>
+      ${guideNote}
+    </div>`;
+  }).join('');
+
+  // Derived KPI scores
+  const scores=getDerivedScores(m);
+  if(scores){
+    document.getElementById('calc-derived').innerHTML=DERIVED_KPIS.map(dk=>{
+      const v=scores[dk.id];
+      const s=v!==null?st(v,dk.target,'h'):'x';
+      return `<div class="dc-kpi ${s}">
+        <div class="dc-kpi-l">${dk.icon} ${dk.label}<br><span style="font-size:7px;opacity:.7">${dk.desc}</span></div>
+        <div class="dc-kpi-v" style="color:${sc(s)}">${v!==null?v.toFixed(1)+'%':'—'}</div>
+        <div class="dc-kpi-m"><span style="font-size:8px;color:var(--mut)">هدف ≥${dk.target}%</span>${v!==null?`<span class="badge ${sb(s)}">${sl(s)}</span>`:''}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Dept breakdown table
+  let tHtml=`<thead><tr>
+    <th style="padding:9px 12px;background:rgba(0,0,0,.3);color:var(--mut);font-size:10px;text-align:right">البعد</th>
+    ${DEPTS.map(d=>`<th style="padding:9px 12px;background:rgba(0,0,0,.3);color:${d.color};font-size:10px;text-align:center">${d.name}<br><span style="font-size:8px;color:var(--mut)">${d.k==='k'?k.kabd:d.k==='n'?k.asab:d.k==='b'?k.bata:k.jeld!==null?((d.k==='j'?k.jeld:null)!==null?(k.jeld*100).toFixed(1)+'%':'—'):'—'}</span></th>`).join('')}
+    <th style="padding:9px 12px;background:rgba(0,0,0,.3);color:var(--mut);font-size:10px;text-align:center">المتوسط</th></tr></thead><tbody>`;
+  DIMS.forEach((dim,di)=>{
+    let rowVals=[];
+    tHtml+=`<tr><td style="padding:7px 12px;border-bottom:1px solid rgba(30,58,82,.4);font-size:11px">${dim}</td>`;
+    DEPTS.forEach(d=>{
+      const ddata=m.dims&&m.dims[d.k]?m.dims[d.k]:null;
+      const v=ddata&&ddata[di]?ddata[di].v:null;
+      if(v!==null) rowVals.push(v);
+      const s2=v!==null?st(v,80,'h'):'x';
+      tHtml+=`<td style="padding:7px 12px;border-bottom:1px solid rgba(30,58,82,.4);text-align:center;font-family:'DM Mono',monospace;font-size:11px;font-weight:600;color:${sc(s2)};background:${s2==='g'?'rgba(16,185,129,.04)':s2==='a'?'rgba(245,158,11,.04)':'rgba(239,68,68,.04)'}">${v!==null?v.toFixed(0)+'%':'—'}</td>`;
+    });
+    const avgV=rowVals.length?rowVals.reduce((a,b)=>a+b)/rowVals.length:null;
+    const avgS=avgV!==null?st(avgV,80,'h'):'x';
+    tHtml+=`<td style="padding:7px 12px;border-bottom:1px solid rgba(30,58,82,.4);text-align:center;font-family:'DM Mono',monospace;font-size:12px;font-weight:700;color:${sc(avgS)}">${avgV!==null?avgV.toFixed(1)+'%':'—'}</td></tr>`;
+  });
+  document.getElementById('calc-dept-tbl').innerHTML=tHtml+'</tbody>';
+}
+
+// ═══════════════════════════════════════════════════════════
+// TAB ROUTING
+// ═══════════════════════════════════════════════════════════
+function goTab(tab,btn){
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  ['entry','monthly','aggregated','results','compare','deptcmp','kpicards','calccheck','export'].forEach(t=>{
+    const el=document.getElementById('tab-'+t);
+    if(el) el.style.display=t===tab?'block':'none';
+  });
+  if(tab==='monthly'){curMi=Math.max(0,allMonths.length-1);renderMonthly();}
+  if(tab==='aggregated'){if(!selMoKeys.length)selMoKeys=allMonths.map(m=>m.key);renderAgg();}
+  if(tab==='results') renderRes();
+  if(tab==='compare') initCmp();
+  if(tab==='deptcmp'){dcMi=Math.max(0,allMonths.length-1);initDeptCmp();}
+  if(tab==='kpicards'){buildKPICards();}
+  if(tab==='calccheck'){initCalcTab();}
+  if(tab==='entry'){renderChips();buildDimsTable();}
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+loadData();
+selMoKeys=allMonths.map(m=>m.key);
+buildDimsTable();
+renderChips();
+curMi=Math.max(0,allMonths.length-1);
+renderMonthly();
+</script>
+</body>
+</html>
